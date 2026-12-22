@@ -61,7 +61,6 @@ export const APPLY_URL = `${SITE_URL}${APPLY_PATH}`;
 export const SOCIALS = [
   { key: "instagram", label: "Instagram", handle: "@build101_", url: "https://www.instagram.com/build101_/" },
   { key: "linkedin", label: "LinkedIn", handle: "build 101", url: "https://www.linkedin.com/company/build101/" },
-  { key: "x", label: "X", handle: "@build101dotdev", url: "https://x.com/build101dotdev" },
 ] as const;
 export const SOCIAL_PROFILES: string[] = SOCIALS.map((s) => s.url);
 
