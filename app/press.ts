@@ -45,6 +45,20 @@ const PRESS_ITEMS: readonly PressItem[] = [
     project: "Kauto",
   },
   {
+    // El link abre en la entrevista: el resto del programa es otro tema.
+    key: "malditosoptimistas",
+    outlet: "Malditos Optimistas",
+    kind: "entrevista",
+    title:
+      "KAUTO, LA APP QUE DETECTA ESTAFAS TELEFÓNICAS Y ENTREVISTA A SILVIA TORRES CARBONELL",
+    dek: "Bruno Colo cuenta en el programa argentino cómo Kauto surgió de una hackathon, cómo detecta una estafa durante la llamada y sus planes para Uruguay y Argentina.",
+    url: "https://www.youtube.com/watch?v=lvjT1SJGJyA&t=222s",
+    date: "2026-11-13",
+    image: "/prensa/malditosoptimistas.webp",
+    video: true,
+    project: "Kauto",
+  },
+  {
     // El video es el programa completo y su título habla de otro tema: va el
     // titular con el que Kauto lista la entrevista, y el link abre en el bloque.
     key: "radaria",
@@ -130,6 +144,17 @@ const PRESS_ITEMS: readonly PressItem[] = [
     date: "2026-11-04",
     image: "/prensa/puntosur.webp",
     project: "Kauto",
+  },
+  {
+    key: "radaria-build101",
+    outlet: "El Observador",
+    kind: "radar ia",
+    title: "HACKATÓN de IA en URUGUAY: qué proyectos GANARON en BUILD 101",
+    dek: "Ramiro Martínez y Bruno Ramos, coorganizadores de build 101, cuentan en Radar IA cómo fue reunir a más de 300 inscriptos y 33 equipos para desarrollar soluciones reales con IA en un fin de semana.",
+    url: "https://www.youtube.com/watch?v=pDa5Il4JTJA",
+    date: "2026-11-03",
+    image: "/prensa/radaria-build101.webp",
+    video: true,
   },
   {
     // Publicada con el nombre que la app tuvo en la hackathon: Guardián.
