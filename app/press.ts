@@ -155,6 +155,7 @@ const PRESS_ITEMS: readonly PressItem[] = [
     date: "2026-11-03",
     image: "/prensa/radaria-build101.webp",
     video: true,
+    pinned: true,
   },
   {
     // Publicada con el nombre que la app tuvo en la hackathon: Guardián.
