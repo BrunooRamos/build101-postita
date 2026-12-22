@@ -21,6 +21,8 @@ export type PressItem = {
   image: string;
   /** las fichas institucionales se describen como WebPage en el schema */
   schemaType?: "NewsArticle" | "WebPage";
+  /** el link es un video: la tarjeta dice "ver en" en vez de "leer en" */
+  video?: boolean;
   /** el medio también coorganizó build 101 (se marca para ser transparentes) */
   coorg?: boolean;
   /** la nota es sobre un proyecto puntual de build 101, no sobre el evento */
@@ -30,6 +32,32 @@ export type PressItem = {
 };
 
 const PRESS_ITEMS: readonly PressItem[] = [
+  {
+    key: "vtv",
+    outlet: "VTV Noticias",
+    kind: "columna de ciencias",
+    title: "Estudiantes uruguayos crean app que detecta estafas telefónicas en tiempo real",
+    dek: "La columna de ciencias del noticiero presenta Kauto, ganadora de la hackathon entre más de 30 propuestas: analiza la llamada mientras está en curso y alerta a los familiares de la posible víctima.",
+    url: "https://www.youtube.com/watch?v=P7UzwMhTVNE",
+    date: "2026-11-24",
+    image: "/prensa/vtv.webp",
+    video: true,
+    project: "Kauto",
+  },
+  {
+    // El video es el programa completo y su título habla de otro tema: va el
+    // titular con el que Kauto lista la entrevista, y el link abre en el bloque.
+    key: "radaria",
+    outlet: "El Observador",
+    kind: "radar ia",
+    title: "Una app que te avisa cuando una llamada es una estafa? Probamos Kauto en vivo",
+    dek: "Bruno Colo y Pedro Morga cuentan en Radar IA su primer puesto en build 101 y el origen de Kauto, y muestran en vivo cómo detecta una llamada sospechosa.",
+    url: "https://www.youtube.com/watch?v=b11dCW8sURg&t=3740s",
+    date: "2026-11-10",
+    image: "/prensa/radaria.webp",
+    video: true,
+    project: "Kauto",
+  },
   {
     key: "teledoce",
     outlet: "Teledoce",
@@ -67,6 +95,19 @@ const PRESS_ITEMS: readonly PressItem[] = [
     project: "Kauto",
   },
   {
+    key: "canal5",
+    outlet: "Canal 5",
+    kind: "entrevista",
+    title:
+      "Una nueva app busca prevenir estafas: la iniciativa de tres estudiantes uruguayos",
+    dek: "El canal público presenta Kauto, una app que ayuda a proteger a las personas mayores de las estafas telefónicas y avisa a su familia en el momento.",
+    url: "https://www.youtube.com/watch?v=h8NB3U4lgiA",
+    date: "2026-11-04",
+    image: "/prensa/canal5.webp",
+    video: true,
+    project: "Kauto",
+  },
+  {
     key: "enperspectiva",
     outlet: "Radiomundo En Perspectiva",
     kind: "entrevista",
@@ -88,6 +129,20 @@ const PRESS_ITEMS: readonly PressItem[] = [
     url: "https://puntosur.lat/noticia/estudiantes-de-ingenieria-desarrollaron-una-aplicacion-que-detecta-estafas-telefonicas-en-tiempo-real-8982-n5b6",
     date: "2026-11-04",
     image: "/prensa/puntosur.webp",
+    project: "Kauto",
+  },
+  {
+    // Publicada con el nombre que la app tuvo en la hackathon: Guardián.
+    key: "buenasnoticias",
+    outlet: "Buenas Noticias",
+    kind: "tecnología",
+    title:
+      "Estudiantes uruguayos crean una app con IA para detectar estafas y alertar a familiares",
+    dek: "Tres estudiantes de la Universidad ORT Uruguay desarrollaron Guardián, una aplicación que analiza llamadas telefónicas en tiempo real, identifica posibles engaños y avisa a familiares. El proyecto ganó la hackatón Build 101 y busca avanzar hacia su validación comercial.",
+    author: "Irene",
+    url: "https://buenasnoticias.uy/noticia/estudiantes-uruguayos-crean-una-app-con-ia-para-detectar-estafas-y-alertar-a-familiares",
+    date: "2026-11-03",
+    image: "/prensa/buenasnoticias.webp",
     project: "Kauto",
   },
   {
