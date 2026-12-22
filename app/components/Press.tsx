@@ -41,7 +41,7 @@ function PressCard({ item: p, full }: { item: PressItem; full: boolean }) {
           </span>
         ) : null}
         <span className="press-cta label">
-          leer en {p.outlet} <span className="arr">↗</span>
+          {p.video ? "ver en" : "leer en"} {p.outlet} <span className="arr">↗</span>
         </span>
       </div>
     </a>
