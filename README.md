@@ -30,6 +30,7 @@ Para probar el envío de inscripciones en local, copiá `.env.example` a `.env.l
 | Sponsors por categoría y tamaño de cada logo | `app/components/Sponsors.tsx` + logos en `public/sponsors/` |
 | Acompañamiento de mentores | `app/components/Mentors.tsx` + `MENTORS_DESCRIPTION` en `app/event.ts` |
 | Jurado | `app/components/Jury.tsx` + `JURY` en `app/event.ts` |
+| Fotos del evento | `app/fotos.ts` + `public/fotos/` |
 | Fotos de la sede | `app/components/SedeCarousel.tsx` + `public/fium-*.webp` |
 
 ## Inscripción
