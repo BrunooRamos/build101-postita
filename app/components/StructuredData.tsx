@@ -2,7 +2,6 @@ import {
   AFTERMOVIE,
   APPLY_DEADLINE_ISO,
   APPLY_OPEN,
-  APPLY_URL,
   CANONICAL_URL,
   CONTACT_EMAIL,
   CONTENT_UPDATED_ISO,
@@ -22,17 +21,34 @@ import {
   VENUE_POSTAL_CODE,
   VENUE_REGION,
 } from "../event";
+import { HTML_LANG, ROUTES, type Lang } from "../i18n";
+import { absoluteUrl } from "../metadata";
 import { FAQS } from "../faqs";
 import { TIERS } from "../sponsors";
 import { PRESS } from "../press";
 
+const COPY = {
+  es: {
+    page: "build 101: la hackathon de IA más grande de uruguay, en montevideo",
+    video: "Así fue la primera edición de build 101, la hackathon de IA en Montevideo (17 y 18 de octubre de 2026).",
+    keywords: "hackathon uruguay, hackathon montevideo, hackathon de ia, build 101, inteligencia artificial, builders uruguay",
+    audience: `builders de uruguay en equipos de ${TEAM_SIZE} personas`,
+  },
+  en: {
+    page: "build 101: Uruguay's largest AI hackathon, in Montevideo",
+    video: "A look back at the first edition of build 101, the AI hackathon in Montevideo (October 17–18, 2026).",
+    keywords: "uruguay hackathon, montevideo hackathon, ai hackathon, build 101, artificial intelligence, uruguay builders",
+    audience: `builders from Uruguay in teams of ${TEAM_SIZE}`,
+  },
+};
+
 // Oferta del evento. Con las inscripciones cerradas no publicamos el link de
 // postulación ni la ventana de fechas: la entrada sigue siendo gratis, pero
 // ya no se puede reservar.
-const offer = APPLY_OPEN
+const offer = (lang: Lang) => APPLY_OPEN
   ? {
       "@type": "Offer",
-      url: APPLY_URL,
+      url: absoluteUrl(ROUTES.apply[lang]),
       price: "0",
       priceCurrency: "UYU",
       availability: "https://schema.org/LimitedAvailability",
@@ -40,20 +56,22 @@ const offer = APPLY_OPEN
     }
   : {
       "@type": "Offer",
-      url: CANONICAL_URL,
+      url: pageUrl(lang),
       price: "0",
       priceCurrency: "UYU",
       availability: "https://schema.org/SoldOut",
     };
 
+const pageUrl = (lang: Lang) => absoluteUrl(ROUTES.home[lang]);
+
+// La organización, el sitio, el evento y el video son los mismos en los dos
+// idiomas (mismo @id); la página y sus preguntas, no.
 const organizationId = `${SITE_URL}/#organization`;
 const websiteId = `${SITE_URL}/#website`;
-const webpageId = `${SITE_URL}/#webpage`;
 const eventId = `${SITE_URL}/#event`;
-const faqId = `${SITE_URL}/#faq`;
 const videoId = `${SITE_URL}/#aftermovie`;
 
-const structuredData = {
+const structuredData = (lang: Lang) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -77,6 +95,7 @@ const structuredData = {
       subjectOf: PRESS.map((p) => ({
         "@type": p.schemaType ?? (p.video ? "WebPage" : "NewsArticle"),
         headline: p.title,
+        inLanguage: "es",
         url: p.url,
         datePublished: p.date,
         image: `${SITE_URL}${p.image}`,
@@ -96,31 +115,31 @@ const structuredData = {
       "@id": websiteId,
       name: SITE_NAME,
       url: CANONICAL_URL,
-      description: SEO_DESCRIPTION,
-      inLanguage: "es-UY",
+      description: SEO_DESCRIPTION[lang],
+      inLanguage: Object.values(HTML_LANG),
       publisher: { "@id": organizationId },
     },
     {
       "@type": "WebPage",
-      "@id": webpageId,
-      url: CANONICAL_URL,
-      name: "build 101: la hackathon de IA más grande de uruguay, en montevideo",
+      "@id": `${pageUrl(lang)}#webpage`,
+      url: pageUrl(lang),
+      name: COPY[lang].page,
       isPartOf: { "@id": websiteId },
       about: { "@id": eventId },
-      primaryImageOfPage: OG_IMAGE_URL,
-      inLanguage: "es-UY",
+      primaryImageOfPage: OG_IMAGE_URL[lang],
+      inLanguage: HTML_LANG[lang],
       dateModified: CONTENT_UPDATED_ISO,
     },
     {
       "@type": "VideoObject",
       "@id": videoId,
       name: "after movie · build 101",
-      description: "Así fue la primera edición de build 101, la hackathon de IA en Montevideo (17 y 18 de octubre de 2026).",
+      description: COPY[lang].video,
       contentUrl: `${SITE_URL}${AFTERMOVIE.src}`,
       thumbnailUrl: `${SITE_URL}${AFTERMOVIE.poster}`,
       uploadDate: AFTERMOVIE.uploadDate,
       duration: AFTERMOVIE.duration,
-      inLanguage: "es-UY",
+      inLanguage: HTML_LANG.es,
       recordedAt: { "@id": eventId },
       publisher: { "@id": organizationId },
     },
@@ -129,16 +148,16 @@ const structuredData = {
       "@id": eventId,
       name: "build 101",
       alternateName: SITE_NAME,
-      description: EVENT_DESCRIPTION,
-      url: CANONICAL_URL,
-      image: [OG_IMAGE_URL, LOGO_URL],
+      description: EVENT_DESCRIPTION[lang],
+      url: pageUrl(lang),
+      image: [OG_IMAGE_URL[lang], LOGO_URL],
       startDate: EVENT_KICKOFF_ISO,
       endDate: EVENT_END_ISO,
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       eventStatus: "https://schema.org/EventScheduled",
-      inLanguage: "es-UY",
+      inLanguage: HTML_LANG.es,
       keywords:
-        "hackathon uruguay, hackathon montevideo, hackathon de ia, build 101, inteligencia artificial, builders uruguay",
+        COPY[lang].keywords,
       location: {
         "@type": "Place",
         name: VENUE,
@@ -176,21 +195,21 @@ const structuredData = {
           name: s.name,
           ...(s.url ? { url: s.url } : {}),
           logo: `${SITE_URL}${s.logo}`,
-          description: t.label,
+          description: t.label[lang],
         })),
       ),
-      offers: offer,
+      offers: offer(lang),
       audience: {
         "@type": "Audience",
-        audienceType: `builders de uruguay en equipos de ${TEAM_SIZE} personas`,
+        audienceType: COPY[lang].audience,
       },
       isAccessibleForFree: true,
     },
     {
       "@type": "FAQPage",
-      "@id": faqId,
-      inLanguage: "es-UY",
-      mainEntity: FAQS.map((item) => ({
+      "@id": `${pageUrl(lang)}#faq`,
+      inLanguage: HTML_LANG[lang],
+      mainEntity: FAQS[lang].map((item) => ({
         "@type": "Question",
         name: item.q,
         acceptedAnswer: {
@@ -200,14 +219,14 @@ const structuredData = {
       })),
     },
   ],
-};
+});
 
-export function StructuredData() {
+export function StructuredData({ lang }: { lang: Lang }) {
   return (
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(structuredData(lang)).replace(/</g, "\\u003c"),
       }}
     />
   );

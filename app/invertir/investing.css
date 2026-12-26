@@ -308,7 +308,8 @@
   .iv-nav .logo { font-size: 20px; }
   .iv-nav-divider { height: 19px; }
   .iv-wordmark { font-size: 15px; }
-  .iv-nav-status { font-size: 8px; gap: 6px; letter-spacing: 0; }
+  .iv-nav-status { display: none; }
+  .iv-nav .lang { margin-left: auto; }
   .iv-live-dot { width: 5px; height: 5px; }
   .iv-tabs { gap: 28px; font-size: 11px; }
   .iv-tabs > a { min-height: 51px; }

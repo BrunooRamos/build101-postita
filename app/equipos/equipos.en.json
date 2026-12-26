@@ -1,0 +1,299 @@
+{
+  "1": {
+    "oneliner": "A simulated patient that lets medical students practice a consultation before they see their first real one. You talk to paco out loud, examine him with virtual tools, and get a score with feedback at the end.",
+    "detalle": "Better-T-Stack monorepo with Next.js 16 and Convex, deployed on Vercel. The voice consultation uses Gemini Live with an animated 3D avatar (TalkingHead), and the text-based patient uses Gemini Flash. Without an AI key the patient answers from rules, and a set of detectors written in code decides when the student closes the exam or gives a diagnosis or advice.",
+    "aportes": [
+      "next.js frontend: knee exam, interactive blood pressure monitor and 3d avatar in the consultation",
+      "voice engine and medical dialogue detectors, with a phrase corpus and tests in typescript",
+      "3d patient avatar with talkinghead: lipsync, personalities and throat exam"
+    ]
+  },
+  "2": {
+    "oneliner": "Helps families of autistic children with selective eating improve what they eat without fights at the table. From a photo of the plate and a voice note, it learns in a graph how each child eats and suggests the next small step.",
+    "detalle": "Mobile React + Vite frontend and 12 Vercel Functions. Claude Haiku 5.5 reads the plate and extracts the story transcribed with Whisper on Groq; Claude Sonnet 5.5 writes the recipe using only candidates supplied by the graph. Meals are stored in MongoDB and what is learned about each child in Neo4j; nutrients come from the USDA table, and allergies are validated in code, never by AI.",
+    "aportes": [
+      "react screens, llm recipe generation and voice profile setup",
+      "server-side AI engine and nutrition graph: recipe prompts, meal slots and evals",
+      "ui with tailwind v4 and shadcn, brand logo, and profile and progress endpoints"
+    ]
+  },
+  "3": {
+    "oneliner": "An expert by your side for repairing your own appliances and devices at home. It identifies the model through guided capture, finds the manual, and walks you through it step by step with an animated 3d model and voice guidance.",
+    "detalle": "Next.js app with Supabase. Claude (Sonnet and Haiku 5.5) identifies the model from photos, finds the manual through web search and puts together the step-by-step guide; ElevenLabs provides the voice. The React Three Fiber 3D viewer builds the device from pack data (cameras, TV legs, headphone housing) and, when there is no manual, locates the parts using photos from iFixit guides.",
+    "aportes": [
+      "3d viewer with glb models, blueprint generator, project foundation and e2e tests",
+      "knowledge base, expert guide, intake and AI safety warnings",
+      "next.js app screens, supabase, voice and link previews"
+    ]
+  },
+  "4": {
+    "oneliner": "Tracks what happens at home between appointments for a person with parkinson's and their family. It combines phone step counts with spoken accounts, asks when something doesn't add up, and prepares the report for the neurologist.",
+    "detalle": "Single-process FastAPI backend on Railway, which also serves the web app. OpenAI transcribes the audio, and Claude extracts accounts from several voices, tries to explain a deviation, and writes the question and the report. The parts that can't fail (red alerts, consent, verifier) are code with tests; steps come from the iPhone through a Shortcut, and the wristband is a clearly labeled simulator.",
+    "aportes": [
+      "wristband data ingestion, biometrics simulator, clinical rules and endpoints",
+      "family and doctor web app, learning profile, logbook and neuro branding",
+      "transcription and extraction pipeline, AI medical report and v3.1 design"
+    ]
+  },
+  "5": {
+    "oneliner": "A buyer-side guard for AI agents that pay using the ap2 protocol. It sits between the merchant and the user's signature, and in the team's benchmark it cut the success rate of manipulation attacks from 100% to 0%.",
+    "detalle": "Python on top of the official AP2 sample with Google ADK and A2A, leaving the protocol untouched. The Guard is an A2A proxy between the merchant's response and the user's signature: it checks the offer against structured data, a Gemini filter separates instructions aimed at the agent from legitimate payment steps (OTP), and it issues a signed receipt. A benchmark with an attacking merchant measures the effect.",
+    "aportes": [
+      "intent agent, authorized-parameter guard and agent view of the dashboard",
+      "ap2 protocol integration, data persistence and flight-booking flow",
+      "security proxy and filter in python, dashboard with /demo mode and its tests"
+    ]
+  },
+  "6": {
+    "oneliner": "Situational memory for teams that build with coding agents. What one agent learned the hard way reaches the next one right before it repeats the mistake, even if it belongs to a different teammate or provider.",
+    "detalle": "FastAPI API with Postgres and pgvector, workers that distill lessons, and a static dashboard behind Caddy, deployed on AWS with Docker Compose. It hooks into Claude Code through hooks and a plugin with MCP: it records the situation in each session and responds with overlap warnings, lessons and team recipes. Hermes agents maintain an Obsidian vault with what has been learned.",
+    "aportes": [
+      "hermes inbox that files lessons in the vault, plugin and insight detector",
+      "tools to measure how the team uses claude, and live bots in the ui",
+      "python api, vault access through git, agent hooks and deployment infra"
+    ]
+  },
+  "7": {
+    "oneliner": "An AI prospecting platform for partnerships and B2B sales teams: it finds accounts, researches them using verifiable sources and ranks them against your ICP. It drafts the first message in your voice and moves the pipeline when the prospect replies, always with your approval.",
+    "detalle": "Next.js with SQLite through Drizzle and real email over IMAP and SMTP. Agents using Claude (Haiku, Sonnet and Opus) with file-based prompts research a company live with web search and event-streamed progress, score it against the ICP with weights calculated in code, find the contact with Hunter, draft the first message and classify replies. Quotes are checked against the source text, and nothing is sent without approval.",
+    "aportes": [
+      "AI agents: discovery with haiku, learning agent and overnight run",
+      "discovery and outreach in scout, personal playbook and pitch script",
+      "frontend: account page with rings and radar, pipeline board, playbook and real email"
+    ]
+  },
+  "8": {
+    "oneliner": "Turns recordings and ideas into short, social-ready videos for small businesses, startups and creators. It trims, subtitles, and adds graphics, zooms and sound with editorial direction, and every revision keeps the previous version.",
+    "detalle": "TypeScript monorepo with an API and a React web app: Gemini analyzes the footage and decides on cuts, framing and effects, and Remotion renders the final video. Whisper transcribes for subtitles and ElevenLabs generates sound accents. The model's decisions are validated before rendering, a local MCP lets you request jobs from the API, and the demo caps usage and duration. The separate landing page is built in Astro with a SQLite waitlist.",
+    "aportes": [
+      null,
+      "video editor api and web app: editorial pipeline, scripts and pro exports",
+      "hooksage landing page in astro: bilingual, pricing plans, waitlist and videos"
+    ]
+  },
+  "9": {
+    "oneliner": "An assistant for property owners with a place to rent: it handles every prospective tenant over whatsapp and phone. It explores the owner's criteria in conversation, works out the match live, and passes along only the people who fit.",
+    "detalle": "Next.js with Supabase and Google login, deployed on Vercel. The WhatsApp bot runs on n8n with WAHA and passes each message to the app, which returns guidance on what to ask; calls use real-time voice. Claude Haiku 5.5 builds the prospective tenant's profile and fills in the listing details from the pasted ad, and the owner's deal-breakers go through a legal check.",
+    "aportes": [
+      "owner dashboard in next.js, ios app in swift and whatsapp bot",
+      "profiling question guide and adaptation to the supabase schema",
+      "profiling with verified quotes, synthetic cases and owner onboarding"
+    ]
+  },
+  "10": {
+    "oneliner": "A travel companion app for tourists, solo or in a group, that builds the itinerary through conversation. At the destination it starts tours led by a voice agent that speaks up on its own when you reach each stop, thanks to gps.",
+    "detalle": "Expo (React Native) app with Mapbox, a Hono API on Vercel, and Supabase with PostGIS. Claude Sonnet 5.5 is the brain, with several agents (planner, tours, researcher, vision) using Tool Runner and web search with a different effort level per task; one-on-one voice is OpenAI Realtime over WebRTC with a temporary token. Places and routes come from Google, weather from Open-Meteo, and there is a GPS simulator.",
+    "aportes": [
+      "mobile app and api: tour planner, scout in the app and gps location",
+      "bluetooth voice, indoor tour, public transit directions and research",
+      "tour generator with events and weather, scout world ui and tours tab"
+    ]
+  },
+  "11": {
+    "oneliner": "A voice agent that staffs the horse-race betting call center at maroñas during the rush before each race. It identifies the customer, understands racing slang, takes the bet and texts the receipt.",
+    "detalle": "FastAPI backend and Next.js dashboard, both on Railway. Calls come in through Twilio and are answered by an ElevenLabs conversational agent connected to the backend through webhooks: it identifies the account and PIN, reports the balance and takes the bet. It resolves mistranscribed horse names and amounts spoken in words, sends the receipt by SMS, and has a FIFO queue that tells callers their position; an operator can answer from the browser.",
+    "aportes": [
+      "python backend: recorded calls, sms per betting slip and pin at the betting window",
+      "elevenlabs voice agent, backend tools, railway deployment and crm ui",
+      "agent harness and pr reviews, hooks and mocks for the web /demo"
+    ]
+  },
+  "12": {
+    "oneliner": "Protects grandparents from phone scams while the call is happening. An android app transcribes live, claude scores the risk sentence by sentence and, if it rises, it alerts the family on whatsapp and turns the screen red.",
+    "detalle": "Kotlin Android app that uses an accessibility service to send call audio over WebSocket to a FastAPI server. Deepgram Nova-3 streams the transcription and Claude Haiku 5.5 returns, also streaming, a risk score from 0 to 100 with the phrases that give the scam away; if it doesn't respond within 9 s, keyword rules take over. Alerts through Twilio, dashboard in Next.js and analytics in SQLite.",
+    "aportes": [
+      "demo cases, web dashboard, detector tests, docker and pitch script",
+      "telephony with deepgram and reconnection, android app, analytics and integration",
+      "scam detector with streaming haiku, rules, alerts and demo cases"
+    ]
+  },
+  "13": {
+    "oneliner": "A marketing agency that lives in a small business owner's whatsapp. Send it a photo of what you sell and a team of agents writes, designs and posts to instagram, publishing nothing until you approve it.",
+    "detalle": "FastAPI backend with SQLAlchemy and Alembic on Railway, and a Next.js frontend on Vercel with the onboarding wizard. The channel is WhatsApp through Kapso: an orchestrator with prompts assembled from files coordinates agents that write with Gemini and generate images and carousels with Gemini. It publishes to Instagram with Zernio using idempotency keys; data and photos live in Supabase, and every decision is recorded in an ADR.",
+    "aportes": [
+      "niche analyst with gemini and replies to the owner for generating posts",
+      "next.js and whatsapp onboarding, brand brain and gemini carousels",
+      "backend orchestrator, whatsapp with kapso, post approval and railway"
+    ]
+  },
+  "14": {
+    "oneliner": "An argentine sign language interpreter that helps deaf and hearing people understand each other. A 3d avatar turns speech, text or a photo of a page into signs, and the camera recognizes signs and says them out loud.",
+    "detalle": "Monorepo with agents and a Python backend (FastAPI, uv), a React UI and a Chrome extension built with WXT. MediaPipe recognizes pose and hands in the browser, a small temporal classifier trained on LSA64 outputs the glosses, and Claude Haiku builds the sentence or chooses which words have a sign. The 3D avatar (VRM in three.js) plays back real movements from the dataset, converted from landmarks to rotations.",
+    "aportes": [
+      "ui for the voice, photo and camera modes, and redesign of the voice → signs view",
+      "extension, curated avatar clips and anatomical checks for hands and arms",
+      "monorepo foundation, 3d vrm avatar with 1,350 lsa signs and similarity search"
+    ]
+  },
+  "15": {
+    "oneliner": "Computer vision for restaurants with one camera mounted above the dining room. Yolo detects the plates on each table, claude estimates how much food is left, and the server gets a telegram alert when a table is about to finish.",
+    "detalle": "Computer vision pipeline in Python with OpenCV: an overhead camera (a phone with DroidCam works too) sends frames, YOLO detects and tracks the plates on each table, and Claude Haiku estimates how much food is left. A hybrid classifier lets Claude read the plates YOLO misses, the state is decided by a majority of five readings, and an alert engine notifies the server on Telegram.",
+    "aportes": [
+      "per-plate hybrid yolo + claude vision, yoloe detector and position-based ids",
+      "plate vision, telegram alerts and metrics, and sqlite event database",
+      "openai provider with decisions api, camera capture and server docker setup"
+    ]
+  },
+  "16": {
+    "oneliner": "Finds where users get stuck in an online store from its real posthog data. It proposes and applies the fix, then a swarm of agents with different personas retests the store to prove it.",
+    "detalle": "TypeScript monorepo with a Next.js dashboard on Netlify and an orchestrator in a Tenki sandbox, connected through Netlify Blobs. An analyzer using Claude Sonnet reads real PostHog events and surfaces findings by segment; a coding agent built with Claude Agent SDK opens the PR with the fix, and a swarm of Playwright agents with different personas retests the preview while logging its own events.",
+    "aportes": [
+      "posthog-style dashboard, analysis pipeline, netlify deployment and pitch",
+      "tenki orchestrator, swarm with posthog events and fix loop",
+      "demo store, tenki swarm worker and synthetic personas kai and rosa"
+    ]
+  },
+  "17": {
+    "oneliner": "An AI Instagram coach for people building their personal brand: it analyzes your profile and finds what works in your niche. A team of agents measures your metrics with code and writes ideas and scripts in your own voice.",
+    "detalle": "Next.js app where each area has its own agent (profile, metrics, reels, scriptwriter, editor and more) with a researched expert brief loaded into its prompt. It runs on headless Claude Code (claude -p) or the Anthropic API, with its own MCP tools and web search. Data comes from Meta and Windsor, code calculates the numbers, and the editor builds reels with Whisper and ffmpeg.",
+    "aportes": [
+      null,
+      null,
+      "next.js app with a claude agent, editing-method skills and windsor metrics"
+    ]
+  },
+  "18": {
+    "oneliner": "Estimates the body condition of dairy cows from a photo taken from behind, for farmers and technicians. It keeps each cow's history, tells you when a photo isn't usable, and shows the state of the herd.",
+    "detalle": "Custom vision model in PyTorch (timm and CLIP, with YOLO to find the cow), exported to ONNX and served with FastAPI on Railway alongside the web app. It returns the BCS with a calibrated distribution, a 90% conformal interval and a low-confidence state outside the validated range. An OpenAI multimodal model describes the photo in parallel, without seeing the predicted score.",
+    "aportes": [
+      null,
+      "bcs dataset preprocessing and training of the vision models",
+      "python core (src/bcs), web app, fixture tests and final g4 evaluation"
+    ]
+  },
+  "19": {
+    "oneliner": "An assisted browser for older people who need to get paperwork and errands done online. You ask in your own words or out loud, and it guides you through the page step by step, with a panel that checks whether the site is safe.",
+    "detalle": "Electron desktop app and a Fastify API on Railway, with shared contracts in Zod and JSON Schema. Claude interprets the request against the options on the page, picks the exact version of the procedure and, only if it doesn't know how to continue, researches the steps with web search. Voice uses OpenAI to transcribe and speak, and a site protection panel verifies URLs.",
+    "aportes": [
+      null,
+      "assisted browser mvp and api deployment on railway and tenki",
+      "desktop app and api: request interpretation, prompts and url verification"
+    ]
+  },
+  "20": {
+    "oneliner": "Conversational career guidance for young people in uruguay aged 16 to 20. An AI chats with you one question at a time, based on a scientific rubric, and shows you up to three paths with verified sources and where to study.",
+    "detalle": "Next.js with Supabase and Vercel crons, using Gemini as the model. Each turn goes through an LLM analyzer that turns the answer into evidence for a versioned scientific rubric (Holland, Prediger, Gati, SCCT), a profile and a planner written purely in code, and an interviewer that writes within guardrails. Subagents then search, verify sources and choose up to three paths; it has 63 tests.",
+    "aportes": [
+      "llm career interviewer, riasec results, tests and vercel deployment",
+      "riasec profile engine, initial interview and isolated preview without supabase",
+      "landing page, where to study with real programs, navigation and accessibility"
+    ]
+  },
+  "21": {
+    "oneliner": "A voice travel guide that knows your tastes, where you are, what's nearby and your itinerary. You talk to it in real time like on a phone call, it tells you when you're passing something interesting, and it translates for you on the street.",
+    "detalle": "Next.js 16 with shadcn/ui and Supabase. Voice is a real-time call with OpenAI Realtime over WebRTC (mini model, server VAD, and cutoffs for cost or inactivity). Places come from Google Maps, a tested recommendation engine weighs tastes against proximity, and it adds nearby alerts, a translator and a camera for asking what you're looking at. A simulated clock and a joystick drive the demo.",
+    "aportes": [
+      "place search, photo cards, animated onboarding and traveler profile",
+      "agent with proximity alerts, elevenlabs translator and simulated clock",
+      "conversational translator, full-screen camera and installable pwa"
+    ]
+  },
+  "22": {
+    "oneliner": "A workspace for founders who want to validate an idea before building it. AI proposes hypotheses, surveys and interviews based on your context, researches using real sources, and matches you with like-minded founders.",
+    "detalle": "TrailBase backend with Rust-WASM extensions, a React frontend with shadcn and an agent service in TypeScript. The core calls Claude Code in headless mode with Haiku and an output JSON Schema; research uses the Exa MCP and stores only sources returned by Exa. A separate service with Graphiti and FalkorDB keeps the founder network as a graph to match people by problems and approaches.",
+    "aportes": [
+      "trailbase prototype, co-founder agent, hypothesis validation and frontend",
+      null,
+      null
+    ]
+  },
+  "23": {
+    "oneliner": "An app that turns your diet, worked out in a chat with an AI nutritionist, into a weekly menu and a shopping list. It then prices the list at supermarkets in montevideo and shows you where it's cheapest.",
+    "detalle": "React PWA served by a Cloudflare Worker, with Supabase (Postgres with RLS, Google auth and Edge Functions). Claude Sonnet runs only in an Edge Function with tools: it searches for products using Spanish full-text search, saves the profile and menu, and builds the list. A Python scraper loads supermarket prices with trigger-based history, and decisions are recorded in some 30 ADRs.",
+    "aportes": [
+      "viveri branding, v2 redesign with google login and pitch deck at /pitch",
+      "supermarket scraper, edge functions, ta-ta shopping cart and adrs",
+      "react frontend: menu, shopping list with prices, chat and edge functions"
+    ]
+  },
+  "24": {
+    "oneliner": "An assistant for shift handovers between a patient's caregivers, with family and the care team in the same app. The audio report is transcribed and compared with the care plan, and every fact keeps its source quote.",
+    "detalle": "FastAPI backend and Next.js web app on Render, with Supabase Storage for audio. Whisper on Groq transcribes, and gpt-oss-120b with structured output handles emergency triage, extraction with a verbatim quote for each fact, and natural-language queries; code verifies each quote and compares it with the care plan. Login uses a Twilio SMS code, and an evaluation script covers 20 cases.",
+    "aportes": [
+      "provider-agnostic llm layer with groq, triage, invitations and team alerts",
+      "next.js web app and python backend: phone auth, patients and evals",
+      "backend and web app: alerts, notifications, roles, invitations and keep-awake"
+    ]
+  },
+  "25": {
+    "oneliner": "An AI purchasing director for companies that buy from many suppliers. It understands quotes sent by whatsapp, pdf, photo or audio, splits the order with a solver, and rehearses the negotiation before you send a message.",
+    "detalle": "FastAPI backend on Render and a React frontend with Vite and shadcn on Vercel. Claude Sonnet normalizes quotes from PDF, audio, photos or text, with evidence of where each number came from, and a PuLP linear programming solver splits the order among suppliers. The negotiation is rehearsed against a digital twin of each supplier, and the frontend has a mock mode with JSON data.",
+    "aportes": [
+      "full frontend with shadcn/ui and mock mode, and purchasing agent redesign",
+      "end-to-end minimum-stock purchasing and stock warehouse screen",
+      null
+    ]
+  },
+  "26": {
+    "oneliner": "An app that connects your sleep, heart rate and mood with your work week in github, slack, linear and calendar. An agent notices when you're overloaded and suggests blocking focus time or moving a meeting, never acting on its own.",
+    "detalle": "Next.js 16 with SQLite through Drizzle, web push, and OAuth with GitHub, Linear and Slack, plus Google Health and Calendar. Gemini narrates the summaries, reads food photos and proposes agent actions as JSON validated on the server. The cross-references with research papers and the score are deterministic by design: AI only narrates what passes the check, and from Slack only the time is stored, never the content.",
+    "aportes": [
+      "next.js frontend: daily tracks, stress map, ascii ui and food logs",
+      null,
+      "google login, oauth for calendar, slack, github and linear, and agent cron"
+    ]
+  },
+  "27": {
+    "oneliner": "A channel for residents to report problems in public spaces by chatting instead of filling in forms. Each report is assessed, grouped with others about the same problem, and assigned to the right crew on the map.",
+    "detalle": "Next.js with Postgres, iron-session sessions and a Leaflet map. Reports are put together through conversation: an LLM (DeepSeek) asks for clarification, extracts the address and writes it up, and a typesafe.ai decision model assesses the report, compares it with candidates for grouping and sets the priority using thresholds. It has inboxes for each response unit and seed data for crews by area.",
+    "aportes": [
+      null,
+      "operations backend, database tests, seed data, next.js console and pitch",
+      "transactional dispatch, natural-language status queries and polling"
+    ]
+  },
+  "28": {
+    "oneliner": "An assistant for agencies: their clients request small website changes over telegram, even by voice message. AI interprets, code applies rules and validates, and the change goes live in seconds; anything risky needs the agency's approval.",
+    "detalle": "pnpm monorepo with a Node worker that handles Telegram, a Next.js dashboard on Vercel, and Supabase with realtime. Claude Sonnet interprets the request with structured output and voice messages are transcribed; then rules and a gate in code, with no AI, decide what gets published. Anything that touches code goes to an agent built with Claude Agent SDK, which opens a PR with a Vercel preview. An earlier repo tested a classifier with DeepSeek as a fallback.",
+    "aportes": [
+      "dashboard, worker and agent: change requests, previews and performance",
+      "telegram bot, queue and worker pipeline, dashboard and supabase schema",
+      null
+    ]
+  },
+  "29": {
+    "oneliner": "A trusted assistant for older people who don't get along with technology, with their family connected. The grandparent asks for things out loud and the family sets it up by chatting; it has a help button and an anti-scam shield.",
+    "detalle": "Next.js with Upstash Redis and web push, without a traditional database. Claude answers the grandparent, with replies read aloud, and builds the settings by chatting with the family; every AI call goes through a single server module. An Apps Script in Gmail reads those settings to classify and protect emails, and a help button calls the family or 911.",
+    "aportes": [
+      "email protection with gmail (apps script and oauth) and assistant evaluation",
+      "grandparent app with voice, help button, anti-scam shield and web push",
+      "family dashboard: AI chat, rules, places and gmail connection"
+    ]
+  },
+  "30": {
+    "oneliner": "An internal tool for volunteers at a housing foundation who survey families in informal settlements. From photos and audio it fills in each home's record, calculates its score, and helps prioritize who to help first.",
+    "detalle": "Better-T-Stack monorepo with Next.js, Convex and Better-Auth. A Convex action processes the visit: Claude Sonnet turns the volunteer's photos and audio into a structured record with evidence, and urgency is calculated using the foundation's real scoring table (18 fields, 135 points maximum). It generates a downloadable A4 record, and a portal brings several foundations together.",
+    "aportes": [
+      "new visit with an AI-filled record, donor stories and user sign-up",
+      "rancho cero visual identity, volunteer and coordinator roles, and pitch",
+      "foundation portal, ranking, downloadable report and audio upload"
+    ]
+  },
+  "31": {
+    "oneliner": "A uruguayan public tender analyzer for building materials suppliers. It finds the arce tenders you can sell to, reads the specifications for you, and tells you the prices at which items have been awarded.",
+    "detalle": "Next.js with Supabase, Drizzle and the AI SDK with several providers (Claude, Gemini, DeepSeek). It takes open data from ARCE, Uruguay's public procurement agency, summarizes tender documents with AI, and embeds items with Gemini in pgvector to search awarded prices by meaning. It exposes a read-only MCP server for using the database from Claude, ChatGPT or an ERP, and the onboarding interview can also be done by voice.",
+    "aportes": [
+      "app improvements, contradiction warnings and a page on how the AI works",
+      "frontend, landing page and mcp server for quoting, with a price chart",
+      "tender matching, price suggestions, tender document chat and onboarding"
+    ]
+  },
+  "32": {
+    "oneliner": "Adapts high school math worksheets and midterms for students with adhd, dyslexia or autism. The teacher uploads a worksheet, AI creates a version for each profile without changing what is assessed, and the teacher approves each one.",
+    "detalle": "Next.js 16 with the Claude API and structured output validated with Zod, with OpenRouter as a fallback. A pipeline adapts the worksheet for each combination of profiles in the group, and a mathjs verifier checks that the numbers don't change. Students answer with their eyes (MediaPipe in the browser) or by dictation, ElevenLabs reads the instructions aloud, and data lives in localStorage.",
+    "aportes": [
+      null,
+      "worksheet adapter with claude, equation verifier and read-aloud",
+      "agent and groups, motor and dysgraphia voice modes, pdf and ci in github actions"
+    ]
+  },
+  "33": {
+    "oneliner": "A brand agency for small businesses and entrepreneurs who don't have one: tell it about your business by chat or voice message. AI interviews you, creates your name, palette, logo and brandbook, then generates content for your social media.",
+    "detalle": "Monorepo with a Next.js app on Vercel and the AI SDK. Claude Sonnet interviews by chat (voice messages are transcribed with ElevenLabs Scribe) and creates the name, voice, palette and brandbook; images and assets come from OpenAI and Gemini image models. For the pitch, the team built a Playwright tool that navigates the app by itself through each demo case and records a video of each one.",
+    "aportes": [
+      "next.js web app: home page, brand creation flow, overnight run and pitch",
+      "voice interview with elevenlabs, brand shop with cart and demo cases",
+      "client website with AI, domain purchase through the vercel api and cost audit"
+    ]
+  }
+}

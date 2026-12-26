@@ -3,22 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import { SPIN, reducedMotion } from "./useInView";
 import { fireConfetti } from "./confetti";
-import { APPLY_OPEN, APPLY_PATH, APPLY_CLOSED_LABEL } from "../event";
+import { APPLY_OPEN, APPLY_CLOSED_LABEL } from "../event";
+import { ROUTES, type Lang } from "../i18n";
+import { useLang } from "./LangProvider";
 
-const STEPS = [
+const COPY = {
+  es: { opening: "abriendo inscripción…", waiting: "esperando deploy…" },
+  en: { opening: "opening applications…", waiting: "waiting for deploy…" },
+};
+
+const steps = (lang: Lang) => [
   { run: "building…", ok: "compiled ✓", ms: 650 },
   { run: "running tests…", ok: "5 passed ✓", ms: 650 },
-  { run: "abriendo inscripción…", ok: "redirect → /inscripcion ✓", ms: 800 },
+  { run: COPY[lang].opening, ok: `redirect → ${ROUTES.apply[lang]} ✓`, ms: 800 },
 ];
-
-function openApply() {
-  window.location.assign(APPLY_PATH);
-}
 
 /** Listens for `uru:deploy` and plays a fake CI pipeline before opening the form. */
 export function DeployFX() {
+  const lang = useLang();
+  const c = COPY[lang];
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(0); // index running; STEPS.length = live
+  const [step, setStep] = useState(0); // index running; steps.length = live
   const [frame, setFrame] = useState(0);
   const busy = useRef(false);
 
@@ -28,6 +33,7 @@ export function DeployFX() {
   }, []);
 
   useEffect(() => {
+    const openApply = () => window.location.assign(ROUTES.apply[lang]);
     const onDeploy = () => {
       // guardia: con las inscripciones cerradas no hay a dónde redirigir.
       if (!APPLY_OPEN) return;
@@ -44,7 +50,7 @@ export function DeployFX() {
       setOpen(true);
       const timers: ReturnType<typeof setTimeout>[] = [];
       let acc = 0;
-      STEPS.forEach((s, i) => {
+      steps(lang).forEach((s, i) => {
         acc += s.ms;
         timers.push(setTimeout(() => setStep(i + 1), acc));
       });
@@ -64,11 +70,12 @@ export function DeployFX() {
     };
     window.addEventListener("uru:deploy", onDeploy);
     return () => window.removeEventListener("uru:deploy", onDeploy);
-  }, []);
+  }, [lang]);
 
   if (!open) return null;
   const spin = SPIN[frame % SPIN.length];
-  const live = step >= STEPS.length;
+  const list = steps(lang);
+  const live = step >= list.length;
 
   return (
     <div className="deploy-overlay" aria-hidden>
@@ -83,7 +90,7 @@ export function DeployFX() {
           <span className="win-tag">CI</span>
         </div>
         <div className="deploy-body">
-          {STEPS.map((s, i) => {
+          {list.map((s, i) => {
             const passed = i < step;
             const running = i === step && !live;
             return (
@@ -103,7 +110,7 @@ export function DeployFX() {
           })}
           <div className={`deploy-live ${live ? "on" : ""}`}>
             <span className="live-dot" />{" "}
-            {live ? "abriendo inscripción…" : "esperando deploy…"}
+            {live ? c.opening : c.waiting}
           </div>
         </div>
       </div>
@@ -121,10 +128,11 @@ export function InscribiteBtn({
   children: React.ReactNode;
   className?: string;
 }) {
+  const lang = useLang();
   if (!APPLY_OPEN) {
     return (
       <span className={`${className} apply-soon`.trim()} aria-disabled="true">
-        {APPLY_CLOSED_LABEL}
+        {APPLY_CLOSED_LABEL[lang]}
       </span>
     );
   }
@@ -145,7 +153,7 @@ export function InscribiteBtn({
 
   return (
     <a
-      href={APPLY_PATH}
+      href={ROUTES.apply[lang]}
       className={className}
       onClick={(e) => {
         e.preventDefault();

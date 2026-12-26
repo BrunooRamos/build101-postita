@@ -1,36 +1,63 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { LangSwitch } from "./LangSwitch";
 import { ShareLinks } from "./ShareLinks";
 import { FooterSocials, NavSocials } from "./Socials";
 import { TEAM } from "../event";
+import { ROUTES, type Lang } from "../i18n";
+
+const COPY = {
+  es: {
+    nav: "principal",
+    home: "build 101, inicio",
+    event: "el evento",
+    press: "prensa",
+    contact: "contacto",
+    back: "volver",
+    toSite: "al sitio",
+    teams: "ver los equipos →",
+  },
+  en: {
+    nav: "main",
+    home: "build 101, home",
+    event: "the event",
+    press: "press",
+    contact: "contact",
+    back: "back",
+    toSite: "to site",
+    teams: "see the teams →",
+  },
+};
 
 const AREA_LABEL = { participants: "participants", mentors: "mentors", sponsors: "sponsors" } as const;
 
 /** La nav del sitio. En /equipos va con `page="equipos"`: el botón pasa a
  *  ser "volver al sitio". */
-export function SiteNav({ page }: { page?: "equipos" } = {}) {
+export function SiteNav({ lang, page }: { lang: Lang; page?: "equipos" }) {
+  const c = COPY[lang];
+  const home = ROUTES.home[lang];
   return (
-    <nav className="topnav" aria-label="principal">
+    <nav className="topnav" aria-label={c.nav}>
       <div className="wrap topnav-inner">
-        <Link href="/" aria-label="build 101, inicio">
+        <Link href={ROUTES.home[lang]} aria-label={c.home}>
           <Logo />
         </Link>
         <div className="nav-links">
-          <Link href="/#evento">el evento</Link>
-          <Link href="/#recap">after movie</Link>
-          <Link href="/#sponsors">sponsors</Link>
-          <Link href="/prensa">prensa</Link>
-          <Link href="/#contacto">contacto</Link>
+          <Link href={`${home}#evento`}>{c.event}</Link>
+          <Link href={`${home}#recap`}>after movie</Link>
+          <Link href={`${home}#sponsors`}>sponsors</Link>
+          <Link href={ROUTES.press[lang]}>{c.press}</Link>
+          <Link href={`${home}#contacto`}>{c.contact}</Link>
         </div>
         <div className="topnav-end">
-          <NavSocials />
+          <NavSocials lang={lang} />
           {page === "equipos" ? (
-            <Link href="/" className="btn btn-primary btn-sm">
-              ← volver al sitio
+            <Link href={home} className="btn btn-primary btn-sm">
+              ← {c.back} {c.toSite}
             </Link>
           ) : (
-            <Link href="/equipos" className="btn btn-primary btn-sm">
-              ver los equipos →
+            <Link href={ROUTES.teams[lang]} className="btn btn-primary btn-sm">
+              {c.teams}
             </Link>
           )}
         </div>
@@ -39,23 +66,27 @@ export function SiteNav({ page }: { page?: "equipos" } = {}) {
   );
 }
 
-/** Nav mínima de las pantallas de inscripción: logo + volver. */
-export function FlowNav() {
+/** Nav mínima de las pantallas de inscripción y del 404: logo, idioma y volver. */
+export function FlowNav({ lang }: { lang: Lang }) {
+  const c = COPY[lang];
   return (
-    <nav className="topnav" aria-label="principal">
+    <nav className="topnav" aria-label={c.nav}>
       <div className="wrap topnav-inner">
-        <Link href="/" aria-label="build 101, inicio">
+        <Link href={ROUTES.home[lang]} aria-label={c.home}>
           <Logo />
         </Link>
-        <Link href="/" className="link-quiet">
-          ← volver al sitio
-        </Link>
+        <div className="topnav-end flow-nav-end">
+          <LangSwitch />
+          <Link href={ROUTES.home[lang]} className="link-quiet">
+            ← {c.back} <span className="flow-nav-site">{c.toSite}</span>
+          </Link>
+        </div>
       </div>
     </nav>
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ lang }: { lang: Lang }) {
   return (
     <footer className="footer" id="contacto">
       <div className="wrap">
@@ -63,7 +94,7 @@ export function SiteFooter() {
           <div>
             <Logo className="footer-logo" />
             <p className="footer-tagline">build. ship. repeat.</p>
-            <FooterSocials />
+            <FooterSocials lang={lang} />
           </div>
           <ul className="footer-contacts">
             {TEAM.map((p) => (
@@ -77,7 +108,10 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>© 2026 build 101 · Montevideo, Uruguay</span>
-          <ShareLinks />
+          <div className="footer-end">
+            <ShareLinks />
+            <LangSwitch hash="#contacto" />
+          </div>
         </div>
       </div>
     </footer>

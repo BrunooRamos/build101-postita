@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { WindowChrome } from "./WindowChrome";
 import { SPIN, reducedMotion, useInView } from "./useInView";
 import { APPLY_CLOSED_MESSAGE, APPLY_OPEN, SPONSORS_EMAIL, TEAMS_TOTAL } from "../event";
+import type { Lang } from "../i18n";
+import { useLang } from "./LangProvider";
 
 type Line =
   | { k: "cmd"; text: string }
@@ -14,23 +16,106 @@ type Line =
   | { k: "blank" }
   | { k: "quote" };
 
-const SCRIPT: Line[] = [
+const COPY = {
+  es: {
+    window: APPLY_OPEN ? "~/build-101 · admisiones" : "~/build-101 · edición 01",
+    steps: APPLY_OPEN
+      ? ["completá tu inscripción", "revisamos tu postulación", "te confirmamos por email"]
+      : ["primera edición ✔", `${TEAMS_TOTAL} equipos, productos de IA funcionando`, "próxima edición: pronto"],
+    quote: "se evalúa funcionando, no en slides",
+    thinking: "pensando…",
+    offline: "ask: sin conexión. probá help",
+    commands: "comandos",
+    askArg: "ask <pregunta>",
+    catArg: "cat <archivo>",
+    brief: "consigna",
+    apply: "inscribite",
+    coffee: "cafe",
+    usage: "uso",
+    askExample: "ask va a haber otra edición?",
+    files: "builders/ mentores/ sponsors/",
+    otherFiles: "consigna.md reglas.txt",
+    readme: [
+      "la hackathon de IA más grande de uruguay. un producto de IA real,",
+      "construido en un fin de semana y pitcheado en vivo.",
+    ],
+    briefLocked: ["se revela en el kickoff. lo único seguro:", "se evalúa funcionando y pitcheado en vivo."],
+    rules: [
+      "1. se construye durante el evento.",
+      "2. pitch en vivo, con el producto funcionando.",
+      "3. equipos de 3 personas.",
+    ],
+    tryIt: "probá",
+    sponsors: "gold · silver · partners · instituciones · nos dan energía — sumate →",
+    whoami: APPLY_OPEN
+      ? "un builder a punto de inscribirse — tipeá"
+      : "un builder esperando el próximo build — inscripciones cerradas",
+    pouring: "{c.pouring}",
+    matrix: "entrando a la matrix…",
+    crash: "lanzando excepción no controlada…",
+    denied: "permiso denegado.",
+    rm: "buen intento — el repo se queda.",
+    opening: "abriendo inscripción…",
+    askHint: "preguntale algo:",
+    helpHint: ["es interactiva: escribí", "y dale enter ↵"],
+    label: "terminal interactiva",
+    placeholder: "escribí un comando…",
+  },
+  en: {
+    window: APPLY_OPEN ? "~/build-101 · admissions" : "~/build-101 · edition 01",
+    steps: APPLY_OPEN
+      ? ["fill in your application", "we review it", "we confirm by email"]
+      : ["first edition ✔", `${TEAMS_TOTAL} teams, working AI products`, "next edition: soon"],
+    quote: "judged on what runs, not on slides",
+    thinking: "thinking…",
+    offline: "ask: offline. try help",
+    commands: "commands",
+    askArg: "ask <question>",
+    catArg: "cat <file>",
+    brief: "brief",
+    apply: "apply",
+    coffee: "coffee",
+    usage: "usage",
+    askExample: "ask will there be another edition?",
+    files: "builders/ mentors/ sponsors/",
+    otherFiles: "brief.md rules.txt",
+    readme: [
+      "Uruguay's largest AI hackathon. a real AI product,",
+      "built in one weekend and pitched live.",
+    ],
+    briefLocked: ["revealed at kickoff. the only sure thing:", "it's judged running and pitched live."],
+    rules: [
+      "1. you build it during the event.",
+      "2. live pitch, with the product running.",
+      "3. teams of 3 people.",
+    ],
+    tryIt: "try",
+    sponsors: "gold · silver · partners · institutions · keeping us fueled — join in →",
+    whoami: APPLY_OPEN
+      ? "a builder about to apply — type"
+      : "a builder waiting for the next build — applications closed",
+    pouring: "pouring coffee… (unlimited during the event)",
+    matrix: "entering the matrix…",
+    crash: "throwing unhandled exception…",
+    denied: "permission denied.",
+    rm: "nice try — the repo stays.",
+    opening: "opening applications…",
+    askHint: "ask it something:",
+    helpHint: ["it's interactive: type", "and hit enter ↵"],
+    label: "interactive terminal",
+    placeholder: "type a command…",
+  },
+};
+
+const script = (lang: Lang): Line[] => [
   { k: "cmd", text: APPLY_OPEN ? "build101 --join" : "build101 --status" },
   { k: "blank" },
-  ...(APPLY_OPEN
-    ? ([
-        { k: "step", n: "01", text: "completá tu inscripción" },
-        { k: "step", n: "02", text: "revisamos tu postulación" },
-        { k: "step", n: "03", text: "te confirmamos por email" },
-      ] as const)
-    : ([
-        { k: "step", n: "01", text: "primera edición ✔" },
-        { k: "step", n: "02", text: `${TEAMS_TOTAL} equipos, productos de IA funcionando` },
-        { k: "step", n: "03", text: "próxima edición: pronto" },
-      ] as const)),
+  ...COPY[lang].steps.map((text, i) => ({ k: "step" as const, n: `0${i + 1}`, text })),
 ];
+const SCRIPTS = { es: script("es"), en: script("en") };
 
 function StaticLine({ line }: { line: Line }) {
+  const c = COPY[useLang()];
   switch (line.k) {
     case "cmd":
       return (
@@ -69,7 +154,7 @@ function StaticLine({ line }: { line: Line }) {
         <div>
           <span className="accent">&quot;</span>zero to product
           <span className="spark">.</span>{" "}
-          <span className="accent">se evalúa funcionando, no en slides</span>
+          <span className="accent">{c.quote}</span>
           <span className="accent">&quot;</span>
         </div>
       );
@@ -82,6 +167,8 @@ type ReplEntry = { id: number; node: ReactNode };
 /** Respuesta de `ask <pregunta>`: spinner mientras piensa, después el texto
  *  de /api/ask a medida que llega (streaming). */
 function AskAnswer({ question }: { question: string }) {
+  const lang = useLang();
+  const c = COPY[lang];
   const ref = useRef<HTMLDivElement>(null);
   const [answer, setAnswer] = useState("");
   const [state, setState] = useState<"thinking" | "streaming" | "done" | "error">("thinking");
@@ -97,7 +184,7 @@ function AskAnswer({ question }: { question: string }) {
     const abort = new AbortController();
     (async () => {
       try {
-        const res = await fetch("/api/ask", {
+        const res = await fetch(`/api/ask?lang=${lang}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ q: question }),
@@ -120,12 +207,12 @@ function AskAnswer({ question }: { question: string }) {
         setState("done");
       } catch {
         if (abort.signal.aborted) return;
-        setAnswer("ask: sin conexión. probá help");
+        setAnswer(COPY[lang].offline);
         setState("error");
       }
     })();
     return () => abort.abort();
-  }, [question]);
+  }, [question, lang]);
 
   // la terminal tiene alto fijo: mantenela scrolleada al final mientras llega texto
   useEffect(() => {
@@ -136,7 +223,7 @@ function AskAnswer({ question }: { question: string }) {
   if (state === "thinking")
     return (
       <div className="out" ref={ref}>
-        <span className="spin-glyph">{SPIN[frame % SPIN.length]}</span> pensando…
+        <span className="spin-glyph">{SPIN[frame % SPIN.length]}</span> {c.thinking}
       </div>
     );
   return (
@@ -148,13 +235,16 @@ function AskAnswer({ question }: { question: string }) {
 }
 
 // ---- REPL command interpreter ----
+// Los comandos andan en los dos idiomas; la ayuda muestra los de la página.
 function runCommand(
   raw: string,
+  lang: Lang,
   askEnabled: boolean,
 ): {
   out: ReactNode[];
   action?: "clear" | "inscribite" | "matrix" | "crash";
 } {
+  const c = COPY[lang];
   const cmd = raw.trim();
   const lower = cmd.toLowerCase();
   const O = (n: ReactNode) => [n];
@@ -164,19 +254,19 @@ function runCommand(
     return {
       out: O(
         <div className="out">
-          comandos:{" "}
+          {c.commands}:{" "}
           {askEnabled && (
             <>
-              <span className="accent">ask &lt;pregunta&gt;</span> ·{" "}
+              <span className="accent">{c.askArg}</span> ·{" "}
             </>
           )}
           <span className="accent">ls</span> ·{" "}
-          <span className="accent">cat &lt;archivo&gt;</span> ·{" "}
-          <span className="accent">consigna</span> ·{" "}
+          <span className="accent">{c.catArg}</span> ·{" "}
+          <span className="accent">{c.brief}</span> ·{" "}
           <span className="accent">sponsors</span> ·{" "}
-          <span className="accent">inscribite</span> ·{" "}
+          <span className="accent">{c.apply}</span> ·{" "}
           <span className="accent">whoami</span> ·{" "}
-          <span className="accent">cafe</span> ·{" "}
+          <span className="accent">{c.coffee}</span> ·{" "}
           <span className="accent">clear</span>
         </div>,
       ),
@@ -188,7 +278,7 @@ function runCommand(
           <AskAnswer question={cmd.slice(3).trim()} />
         ) : (
           <div className="out">
-            uso: <span className="accent">ask va a haber otra edición?</span>
+            {c.usage}: <span className="accent">{c.askExample}</span>
           </div>
         ),
       ),
@@ -197,8 +287,8 @@ function runCommand(
     return {
       out: O(
         <div className="out">
-          builders/ mentores/ sponsors/{"  "}
-          <span className="accent">readme.md</span> consigna.md reglas.txt
+          {c.files}{"  "}
+          <span className="accent">readme.md</span> {c.otherFiles}
         </div>,
       ),
     };
@@ -206,79 +296,77 @@ function runCommand(
     return {
       out: [
         <div className="md-h" key="h"># build 101</div>,
-        <div className="out" key="1">la hackathon de IA más grande de uruguay. un producto de IA real,</div>,
-        <div className="out" key="2">construido en un fin de semana y pitcheado en vivo.</div>,
+        <div className="out" key="1">{c.readme[0]}</div>,
+        <div className="out" key="2">{c.readme[1]}</div>,
       ],
     };
-  if (
-    lower === "consigna" ||
-    lower === "cat consigna" ||
-    lower === "cat consigna.md"
-  )
+  if (/^(cat )?(consigna|brief)(\.md)?$/.test(lower))
     return {
       out: O(
         <div className="out">
-          consigna.md: <span className="accent">locked</span> — se revela en el
-          kickoff. lo único seguro:{" "}
-          <span className="accent">se evalúa funcionando y pitcheado en vivo.</span>
+          {c.brief}.md: <span className="accent">locked</span> — {c.briefLocked[0]}{" "}
+          <span className="accent">{c.briefLocked[1]}</span>
         </div>,
       ),
     };
-  if (lower === "cat reglas" || lower === "cat reglas.txt")
+  if (/^cat (reglas|rules)(\.txt)?$/.test(lower))
     return {
-      out: [
-        <div className="out" key="1">1. se construye durante el evento.</div>,
-        <div className="out" key="2">2. pitch en vivo, con el producto funcionando.</div>,
-        <div className="out" key="3">3. equipos de 3 personas.</div>,
-      ],
+      out: c.rules.map((rule) => (
+        <div className="out" key={rule}>
+          {rule}
+        </div>
+      )),
     };
   if (lower.startsWith("cat"))
-    return { out: O(<div className="out">cat: {cmd.slice(3).trim() || "?"}: no such file. probá <span className="accent">ls</span></div>) };
+    return { out: O(<div className="out">cat: {cmd.slice(3).trim() || "?"}: no such file. {c.tryIt} <span className="accent">ls</span></div>) };
   if (lower === "sponsors")
     return {
       out: O(
         <div className="out">
-          gold · silver · partners · instituciones · nos dan energía —
-          sumate → <span className="accent">{SPONSORS_EMAIL}</span>
+          {c.sponsors} <span className="accent">{SPONSORS_EMAIL}</span>
         </div>,
       ),
     };
   if (lower === "whoami")
-    return { out: O(<div className="out">{APPLY_OPEN ? <>un builder a punto de inscribirse — tipeá <span className="accent">inscribite</span></> : "un builder esperando el próximo build — inscripciones cerradas"}</div>) };
+    return { out: O(<div className="out">{c.whoami}{APPLY_OPEN && <> <span className="accent">{c.apply}</span></>}</div>) };
   if (lower === "cafe" || lower === "coffee" || lower === "café")
-    return { out: O(<div className="out">sirviendo café… (ilimitado durante el evento)</div>) };
+    return { out: O(<div className="out">{c.pouring}</div>) };
   if (lower === "date")
     return { out: O(<div className="out">{new Date().toString().toLowerCase()}</div>) };
   if (lower === "matrix")
-    return { out: O(<div className="ok">entrando a la matrix…</div>), action: "matrix" };
+    return { out: O(<div className="ok">{c.matrix}</div>), action: "matrix" };
   if (lower === "crash" || lower === "throw" || lower.startsWith("throw "))
-    return { out: O(<div className="del-text">lanzando excepción no controlada…</div>), action: "crash" };
+    return { out: O(<div className="del-text">{c.crash}</div>), action: "crash" };
   if (lower === "clear" || lower === "cls") return { out: [], action: "clear" };
   if (lower.startsWith("echo "))
     return { out: O(<div className="out">{cmd.slice(5)}</div>) };
   if (lower.startsWith("sudo"))
-    return { out: O(<div className="del-text">permiso denegado.</div>) };
+    return { out: O(<div className="del-text">{c.denied}</div>) };
   if (lower.startsWith("rm"))
-    return { out: O(<div className="del-text">buen intento — el repo se queda.</div>) };
+    return { out: O(<div className="del-text">{c.rm}</div>) };
   if (
     lower === "inscribite" ||
+    lower === "apply" ||
     lower === "git push" ||
     lower === "git push --inscribite" ||
     lower === "deploy"
   )
     return APPLY_OPEN
-      ? { out: O(<div className="ok">abriendo inscripción…</div>), action: "inscribite" }
-      : { out: O(<div className="out">{APPLY_CLOSED_MESSAGE}</div>) };
+      ? { out: O(<div className="ok">{c.opening}</div>), action: "inscribite" }
+      : { out: O(<div className="out">{APPLY_CLOSED_MESSAGE[lang]}</div>) };
   return {
     out: O(
       <div className="out">
-        command not found: {cmd}. probá <span className="accent">help</span>
+        command not found: {cmd}. {c.tryIt} <span className="accent">help</span>
       </div>,
     ),
   };
 }
 
 export function Terminal({ footer }: { footer?: ReactNode }) {
+  const lang = useLang();
+  const c = COPY[lang];
+  const SCRIPT = SCRIPTS[lang];
   const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.25 });
   const [done, setDone] = useState(0);
   const [active, setActive] = useState<Active | null>(null);
@@ -354,7 +442,7 @@ export function Terminal({ footer }: { footer?: ReactNode }) {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-  }, [inView]);
+  }, [inView, SCRIPT]);
 
   const complete = done >= SCRIPT.length;
 
@@ -389,7 +477,7 @@ export function Terminal({ footer }: { footer?: ReactNode }) {
         <span className="cmd">{raw || " "}</span>
       </div>,
     ]);
-    const { out, action } = runCommand(raw, askEnabled);
+    const { out, action } = runCommand(raw, lang, askEnabled);
     if (action === "clear") {
       setRepl([]);
       return;
@@ -408,7 +496,7 @@ export function Terminal({ footer }: { footer?: ReactNode }) {
 
   return (
     <div ref={ref}>
-      <WindowChrome title={APPLY_OPEN ? "~/build-101 · admisiones" : "~/build-101 · edición 01"}>
+      <WindowChrome title={c.window}>
         <div
           className="win-body term-body"
           ref={bodyRef}
@@ -475,11 +563,11 @@ export function Terminal({ footer }: { footer?: ReactNode }) {
                 <div className="comment" style={{ marginTop: 6 }}>
                   {askEnabled ? (
                     <>
-                      // preguntale algo: <span className="accent">ask va a haber otra edición?</span> ↵
+                      // {c.askHint} <span className="accent">{c.askExample}</span> ↵
                     </>
                   ) : (
                     <>
-                      // es interactiva: escribí <span className="accent">help</span> y dale enter ↵
+                      // {c.helpHint[0]} <span className="accent">help</span> {c.helpHint[1]}
                     </>
                   )}
                 </div>
@@ -497,8 +585,8 @@ export function Terminal({ footer }: { footer?: ReactNode }) {
                   spellCheck={false}
                   autoComplete="off"
                   autoCapitalize="off"
-                  aria-label="terminal interactiva"
-                  placeholder="escribí un comando…"
+                  aria-label={c.label}
+                  placeholder={c.placeholder}
                 />
               </form>
             </>

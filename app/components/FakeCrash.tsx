@@ -1,12 +1,33 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "./LangProvider";
 import { SPIN } from "./useInView";
+
+const COPY = {
+  es: {
+    close: "cerrar",
+    solved: "resuelto",
+    channeled: "hype canalizado",
+    detecting: "detectando el problema…",
+    commit: "fix: contener el hype",
+    motto: "deploy o nada",
+  },
+  en: {
+    close: "close",
+    solved: "solved",
+    channeled: "hype channeled",
+    detecting: "finding the problem…",
+    commit: "fix: contain the hype",
+    motto: "deploy or nothing",
+  },
+};
 
 type Phase = "error" | "fixing" | "fixed" | null;
 
 /** Easter egg: a fake Next.js error overlay that auto-fixes itself with a commit. */
 export function FakeCrash() {
+  const c = COPY[useLang()];
   const [phase, setPhase] = useState<Phase>(null);
   const [frame, setFrame] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -54,14 +75,14 @@ export function FakeCrash() {
           <span className="crash-toptitle">
             {fixed ? "all good — 0 issues" : "unhandled runtime error"}
           </span>
-          <button className="crash-x" onClick={close} aria-label="cerrar">
+          <button className="crash-x" onClick={close} aria-label={c.close}>
             ✕
           </button>
         </div>
 
         <div className="crash-main">
           <div className="crash-errname">
-            {fixed ? "Error: resuelto ✓" : "Error: too much hype"}
+            {fixed ? `Error: ${c.solved} ✓` : "Error: too much hype"}
           </div>
 
           <div className="crash-label">source</div>
@@ -72,7 +93,7 @@ export function FakeCrash() {
             <span className="cl-dim">  41 | </span>if (energy {">"} MAX) {"{"}
             {"\n"}
             <span className={fixed ? "cl-fixed" : "cl-bad"}>
-              {fixed ? "  42 |   shipIt() // hype canalizado" : "> 42 |   throw new Error(\"too much hype\")"}
+              {fixed ? `  42 |   shipIt() // ${c.channeled}` : "> 42 |   throw new Error(\"too much hype\")"}
             </span>
             {!fixed && (
               <>
@@ -96,17 +117,17 @@ export function FakeCrash() {
 
         <div className="crash-foot">
           {phase === "error" && (
-            <span className="cf-muted">● detectando el problema…</span>
+            <span className="cf-muted">● {c.detecting}</span>
           )}
           {phase === "fixing" && (
             <span className="cf-fix">
               <span className="spin-glyph">{spin}</span>{" "}
-              git commit -m <span className="spark">&quot;fix: contener el hype&quot;</span> …
+              git commit -m <span className="spark">&quot;{c.commit}&quot;</span> …
             </span>
           )}
           {fixed && (
             <span className="cf-ok">
-              ✓ fixed in 1 commit · 0 errors · <span className="spark">deploy o nada</span>
+              ✓ fixed in 1 commit · 0 errors · <span className="spark">{c.motto}</span>
             </span>
           )}
         </div>

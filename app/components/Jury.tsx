@@ -1,38 +1,57 @@
 import { Reveal } from "./Reveal";
 import { LinkedInIcon } from "./Founders";
 import { PixelBlocks, PIXELS_SMALL } from "./PixelBlocks";
-import { JURY } from "../event";
+import { jury } from "../event";
+import type { Lang } from "../i18n";
+
+const COPY = {
+  es: {
+    eyebrow: "jurado",
+    title: ["evaluado por referentes", "de la industria."],
+    aside: ["Fundadores, inversores y líderes de producto", "vieron cada pitch y cada producto funcionando."],
+    photo: "foto de",
+    on: "en",
+  },
+  en: {
+    eyebrow: "judges",
+    title: ["judged by", "industry leaders."],
+    aside: ["Founders, investors and product leaders", "saw every pitch and every product running."],
+    photo: "photo of",
+    on: "on",
+  },
+};
 
 // Mismas celdas que el equipo (Founders.tsx): foto en halftone, datos en mono
 // y, al pasar el mouse o con foco, la celda sube y se enciende mientras las
 // demás se atenúan. Son 12: llenan la grilla justa de a 4, 3 o 2 por fila.
-export function Jury() {
+export function Jury({ lang }: { lang: Lang }) {
+  const c = COPY[lang];
   return (
     <section id="jurado" className="section section-rule">
       <div className="wrap">
         <Reveal className="founders-head">
           <div>
-            <p className="eyebrow">// jurado</p>
+            <p className="eyebrow">// {c.eyebrow}</p>
             <h2 className="h2">
-              evaluado por referentes
+              {c.title[0]}
               <br />
-              de la industria.
+              {c.title[1]}
             </h2>
           </div>
           <p className="founders-aside">
-            Fundadores, inversores y líderes de producto
+            {c.aside[0]}
             <br />
-            vieron cada pitch y cada producto funcionando.
+            {c.aside[1]}
           </p>
         </Reveal>
 
         <Reveal>
           <ul className="team jury">
-            {JURY.map((p, i) => (
+            {jury(lang).map((p, i) => (
               <li key={p.key} className="member">
                 <div className="member-photo halftone">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.photo} alt={`foto de ${p.name}`} width={360} height={360} loading="lazy" />
+                  <img src={p.photo} alt={`${c.photo} ${p.name}`} width={360} height={360} loading="lazy" />
                   <PixelBlocks id={`px-jury-${i}`} cells={PIXELS_SMALL} cols={4} rows={4} className="member-pixels" />
                 </div>
                 <div className="member-id">
@@ -47,7 +66,7 @@ export function Jury() {
                         href={p.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${p.name} en LinkedIn`}
+                        aria-label={`${p.name} ${c.on} LinkedIn`}
                       >
                         <LinkedInIcon />
                       </a>

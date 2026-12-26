@@ -1,6 +1,24 @@
 import { Reveal } from "./Reveal";
 import { PixelBlocks, PIXELS_SMALL } from "./PixelBlocks";
 import { TEAM } from "../event";
+import type { Lang } from "../i18n";
+
+const COPY = {
+  es: {
+    eyebrow: "el equipo",
+    title: ["no solo organizamos.", "también construimos."],
+    aside: ["Somos Ramiro, Bruno y Mateo.", "Construimos productos de IA todos los días."],
+    photo: "foto de",
+    on: "en",
+  },
+  en: {
+    eyebrow: "the team",
+    title: ["we don't just organize.", "we build, too."],
+    aside: ["We're Ramiro, Bruno and Mateo.", "We build AI products every day."],
+    photo: "photo of",
+    on: "on",
+  },
+};
 
 export function LinkedInIcon() {
   return (
@@ -17,23 +35,24 @@ export function LinkedInIcon() {
 // foto en halftone y datos en mono. Al pasar el mouse (o con foco) la celda
 // sube y se enciende; las otras dos se atenúan. Todo en CSS (:hover,
 // :focus-within y :has), sin estado.
-export function Founders() {
+export function Founders({ lang }: { lang: Lang }) {
+  const c = COPY[lang];
   return (
     <section id="equipo" className="section section-compact">
       <div className="wrap">
         <Reveal className="founders-head">
           <div>
-            <p className="eyebrow">// el equipo</p>
+            <p className="eyebrow">// {c.eyebrow}</p>
             <h2 className="h2 h2-sm">
-              no solo organizamos.
+              {c.title[0]}
               <br />
-              también construimos.
+              {c.title[1]}
             </h2>
           </div>
           <p className="founders-aside">
-            Somos Ramiro, Bruno y Mateo.
+            {c.aside[0]}
             <br />
-            Construimos productos de IA todos los días.
+            {c.aside[1]}
           </p>
         </Reveal>
 
@@ -43,7 +62,7 @@ export function Founders() {
               <li key={p.key} className="member">
                 <div className="member-photo halftone">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.photo} alt={`foto de ${p.name}`} width={360} height={360} loading="lazy" />
+                  <img src={p.photo} alt={`${c.photo} ${p.name}`} width={360} height={360} loading="lazy" />
                   <PixelBlocks id={`px-team-${i}`} cells={PIXELS_SMALL} cols={4} rows={4} className="member-pixels" />
                 </div>
                 <div className="member-id">
@@ -57,7 +76,7 @@ export function Founders() {
                       href={p.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${p.name} en LinkedIn`}
+                      aria-label={`${p.name} ${c.on} LinkedIn`}
                     >
                       <LinkedInIcon />
                     </a>

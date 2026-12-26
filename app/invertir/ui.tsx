@@ -2,8 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LangSwitch } from "../components/LangSwitch";
+import { useLang } from "../components/LangProvider";
 import { Logo } from "../components/Logo";
+import { ROUTES } from "../i18n";
 import { INVESTMENT_GAME } from "@/lib/investment-game";
+
+const COPY = {
+  es: { home: "build 101, inicio", name: "la ronda", demo: "MODO DEMO", open: "RONDA ABIERTA", closed: "RONDA CERRADA", back: "volver al evento ↗", tabs: "juego de inversión", portfolio: "mi cartera", results: "resultados", note: "CAPITAL FICTICIO. IDEAS REALES." },
+  en: { home: "build 101, home", name: "the round", demo: "DEMO MODE", open: "ROUND OPEN", closed: "ROUND CLOSED", back: "back to the event ↗", tabs: "investment game", portfolio: "my portfolio", results: "results", note: "FAKE MONEY. REAL IDEAS." },
+};
 
 export function Icon({ name, size = 20 }: { name: "arrow" | "lock" | "check" | "chart" | "wallet" | "close"; size?: number }) {
   const paths = {
@@ -34,22 +42,24 @@ export function TeamMark({ index, large = false }: { index: number; large?: bool
 }
 
 export function InvestmentShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const results = pathname.endsWith("/resultados");
+  const lang = useLang();
+  const c = COPY[lang];
+  const results = usePathname() === ROUTES.investResults[lang];
   return <div className="iv-app">
     <header className="iv-nav"><div className="wrap iv-nav-inner">
-      <Link href="/" aria-label="build 101, inicio"><Logo /></Link>
+      <Link href={ROUTES.home[lang]} aria-label={c.home}><Logo /></Link>
       <span className="iv-nav-divider" />
-      <Link href="/invertir" className="iv-wordmark">la ronda<span className="iv-blue">_</span></Link>
-      <span className="iv-nav-status"><span className="iv-live-dot" /> {INVESTMENT_GAME.demo ? "MODO DEMO" : INVESTMENT_GAME.open ? "RONDA ABIERTA" : "RONDA CERRADA"}</span>
-      <Link href="/" className="iv-back">volver al evento ↗</Link>
+      <Link href={ROUTES.invest[lang]} className="iv-wordmark">{c.name}<span className="iv-blue">_</span></Link>
+      <span className="iv-nav-status"><span className="iv-live-dot" /> {INVESTMENT_GAME.demo ? c.demo : INVESTMENT_GAME.open ? c.open : c.closed}</span>
+      <Link href={ROUTES.home[lang]} className="iv-back">{c.back}</Link>
+      <LangSwitch />
     </div></header>
-    <div className="iv-subnav"><nav className="wrap iv-tabs" aria-label="juego de inversión">
-      <Link href="/invertir" className={!results ? "active" : ""} aria-current={!results ? "page" : undefined}><Icon name="wallet" size={17} /> mi cartera</Link>
-      <Link href="/invertir/resultados" className={results ? "active" : ""} aria-current={results ? "page" : undefined}><Icon name="chart" size={17} /> resultados <span className="iv-tab-dot" /></Link>
-      <span className="iv-tabs-note">CAPITAL FICTICIO. IDEAS REALES.</span>
+    <div className="iv-subnav"><nav className="wrap iv-tabs" aria-label={c.tabs}>
+      <Link href={ROUTES.invest[lang]} className={!results ? "active" : ""} aria-current={!results ? "page" : undefined}><Icon name="wallet" size={17} /> {c.portfolio}</Link>
+      <Link href={ROUTES.investResults[lang]} className={results ? "active" : ""} aria-current={results ? "page" : undefined}><Icon name="chart" size={17} /> {c.results} <span className="iv-tab-dot" /></Link>
+      <span className="iv-tabs-note">{c.note}</span>
     </nav></div>
     <main className="wrap iv-main">{children}</main>
-    <footer className="wrap iv-footer"><span>build 101 <span className="iv-dim">/</span> la ronda</span><span>build. ship. invest.</span><span>MONTEVIDEO, 2026 <span className="iv-blue">↗</span></span></footer>
+    <footer className="wrap iv-footer"><span>build 101 <span className="iv-dim">/</span> {c.name}</span><span>build. ship. invest.</span><span>MONTEVIDEO, 2026 <span className="iv-blue">↗</span></span></footer>
   </div>;
 }

@@ -572,6 +572,71 @@ ol {
   background: var(--surface);
 }
 
+/* ---------- selector de idioma ----------
+   ES | EN: dos celdas con filete, la activa en blanco con la línea azul del
+   nav. Se ve de 32px; el ::after lleva el toque a 44px sin agrandar la fila. */
+.lang {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--line-2);
+  font-family: var(--font-mono-stack);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lang a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 30px;
+  color: var(--muted);
+  transition:
+    color 0.18s var(--ease-out),
+    background-color 0.18s var(--ease-out);
+}
+.lang a + a {
+  border-left: 1px solid var(--line-2);
+}
+.lang a::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.lang a:hover {
+  color: var(--fg);
+  background: var(--surface);
+}
+.lang a[aria-current] {
+  color: var(--fg);
+  background: var(--surface);
+  box-shadow: inset 0 -2px var(--accent);
+}
+/* fila de arriba de cada página: dónde estás a la izquierda, idioma a la derecha */
+.hero-top,
+.crumb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.crumb-row {
+  margin-bottom: 24px;
+}
+.crumb-row .eyebrow {
+  margin-bottom: 0;
+}
+.topnav-end.flow-nav-end {
+  gap: 20px;
+}
+.footer-end {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
 /* ---------- hero ---------- */
 .hero {
   padding: 22px 0 56px;
@@ -1484,6 +1549,13 @@ html:has(.foto-dialog[open]) {
 .press-dek {
   margin-top: 12px;
   color: var(--muted);
+}
+/* título original de la nota, debajo de la traducción */
+.press-original {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--faint);
 }
 .press-badges {
   display: flex;
@@ -2454,7 +2526,10 @@ html:has(.foto-dialog[open]) {
   }
   .hero-badge {
     font-size: 13px;
-    align-items: flex-start;
+  }
+  .footer-end {
+    flex-wrap: wrap;
+    gap: 12px 24px;
   }
   .hero-frame {
     grid-template-columns: minmax(0, 1fr);
@@ -2925,6 +3000,21 @@ html:has(.foto-dialog[open]) {
   }
   .hero-copy .fine {
     text-align: center;
+  }
+  /* la fecha baja a una segunda línea y el selector queda arriba a la derecha */
+  .hero-top {
+    align-items: flex-start;
+  }
+  .hero-badge {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .topnav-end.flow-nav-end {
+    gap: 14px;
+  }
+  .flow-nav-site {
+    display: none;
   }
   /* topbar del celular: logo + redes + CTA entran si se compacta todo */
   .topnav-inner {

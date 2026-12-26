@@ -1,6 +1,8 @@
 // Fuente: build101 - Acreditaciones.xlsx, hoja Acreditaciones, columnas A–C.
 // Se importan las 99 personas, sin filtrar por llegada ni copiar datos de contacto.
 // Nombres de equipo: build 101 - Competencia - Bombos equipos (1).pdf, cruzados por número.
+import type { Lang } from "@/app/i18n";
+
 export const INVESTMENT_GAME = {
   roundId: "build101-acreditaciones-preview-v1",
   demo: true,
@@ -157,8 +159,8 @@ export type InvestmentTeam = {
   id: string;
   teamId: string | null;
   name: string;
-  category: string;
-  description: string;
+  category: Record<Lang, string>;
+  description: Record<Lang, string>;
 };
 
 // Equipos habilitados para recibir inversiones, en el orden confirmado para la ronda.
@@ -179,15 +181,15 @@ const DEMO_PROJECTS: InvestmentTeam[] = Array.from({ length: 10 }, (_, index) =>
   id: `por-definir-${String(index + 1).padStart(2, "0")}`,
   teamId: null,
   name: `a definir ${String(index + 1).padStart(2, "0")}`,
-  category: "FINALISTA",
-  description: "Equipo pendiente de confirmar.",
+  category: { es: "FINALISTA", en: "FINALIST" },
+  description: { es: "Equipo pendiente de confirmar.", en: "Team to be confirmed." },
 }));
 
 export const INVESTMENT_TEAMS: InvestmentTeam[] = FINALIST_TEAM_IDS.length > 0
   ? FINALIST_TEAM_IDS.map((id) => {
     const team = INVESTOR_TEAMS.find((entry) => entry.id === id);
     if (!team) throw new Error(`Equipo finalista desconocido: ${id}`);
-    return { id: team.id, teamId: team.id, name: team.name, category: `EQUIPO ${String(team.number).padStart(2, "0")}`, description: "Producto de IA presentado en build 101." };
+    return { id: team.id, teamId: team.id, name: team.name, category: { es: `EQUIPO ${String(team.number).padStart(2, "0")}`, en: `TEAM ${String(team.number).padStart(2, "0")}` }, description: { es: "Producto de IA presentado en build 101.", en: "AI product presented at build 101." } };
   })
   : INVESTMENT_GAME.demo ? DEMO_PROJECTS : [];
 
@@ -207,26 +209,48 @@ export type GameSnapshot = {
   updatedAt: string;
 };
 
-export function money(amount: number) {
-  return `US$ ${new Intl.NumberFormat("es-UY", { maximumFractionDigits: 0 }).format(amount)}`;
+export function money(amount: number, lang: Lang) {
+  return `US$ ${new Intl.NumberFormat(lang === "en" ? "en-US" : "es-UY", { maximumFractionDigits: 0 }).format(amount)}`;
 }
 
-export function validatePortfolio(body: unknown): { portfolio: Portfolio; error?: never } | { error: string; portfolio?: never } {
-  if (!body || typeof body !== "object") return { error: "La cartera llegó incompleta." };
+const ERRORS = {
+  es: {
+    incomplete: "La cartera llegó incompleta.",
+    investor: "Seleccioná un participante de la lista.",
+    allocations: "Revisá las inversiones de tu cartera.",
+    unknownTeam: "Ese equipo no participa de esta ronda.",
+    step: "Usá montos positivos en pasos de US$ 25.000.",
+    ownTeam: "No podés invertir en tu propio equipo.",
+    total: "Repartí exactamente US$ 1.000.000 antes de confirmar.",
+  },
+  en: {
+    incomplete: "The portfolio arrived incomplete.",
+    investor: "Select a participant from the list.",
+    allocations: "Check the investments in your portfolio.",
+    unknownTeam: "That team isn't part of this round.",
+    step: "Use positive amounts in steps of US$ 25,000.",
+    ownTeam: "You can't invest in your own team.",
+    total: "Allocate exactly US$ 1,000,000 before confirming.",
+  },
+};
+
+export function validatePortfolio(body: unknown, lang: Lang = "es"): { portfolio: Portfolio; error?: never } | { error: string; portfolio?: never } {
+  const t = ERRORS[lang];
+  if (!body || typeof body !== "object") return { error: t.incomplete };
   const { investorId, allocations } = body as Partial<Portfolio>;
   const investor = INVESTORS.find((person) => person.id === investorId);
-  if (!investor) return { error: "Seleccioná un participante de la lista." };
-  if (!allocations || typeof allocations !== "object" || Array.isArray(allocations)) return { error: "Revisá las inversiones de tu cartera." };
+  if (!investor) return { error: t.investor };
+  if (!allocations || typeof allocations !== "object" || Array.isArray(allocations)) return { error: t.allocations };
   const clean: Allocations = {};
   for (const [teamId, amount] of Object.entries(allocations)) {
     const recipient = INVESTMENT_TEAMS.find((team) => team.id === teamId);
-    if (!recipient) return { error: "Ese equipo no participa de esta ronda." };
-    if (!Number.isSafeInteger(amount) || amount < 0 || amount % INVESTMENT_GAME.step !== 0) return { error: "Usá montos positivos en pasos de US$ 25.000." };
-    if (recipient.teamId === investor.teamId && amount > 0) return { error: "No podés invertir en tu propio equipo." };
+    if (!recipient) return { error: t.unknownTeam };
+    if (!Number.isSafeInteger(amount) || amount < 0 || amount % INVESTMENT_GAME.step !== 0) return { error: t.step };
+    if (recipient.teamId === investor.teamId && amount > 0) return { error: t.ownTeam };
     if (amount > 0) clean[teamId] = amount;
   }
   const total = Object.values(clean).reduce((sum, amount) => sum + amount, 0);
-  if (total !== INVESTMENT_GAME.budget) return { error: "Repartí exactamente US$ 1.000.000 antes de confirmar." };
+  if (total !== INVESTMENT_GAME.budget) return { error: t.total };
   return { portfolio: { investorId: investor.id, allocations: clean, updatedAt: new Date().toISOString() } };
 }
 
