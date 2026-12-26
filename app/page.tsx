@@ -3,6 +3,7 @@ import { Hero } from "./components/Hero";
 import { EventSection } from "./components/EventSection";
 import { PressSection } from "./components/Press";
 import { Recap } from "./components/Recap";
+import { Fotos } from "./components/Fotos";
 import { Founders } from "./components/Founders";
 import { Sponsors } from "./components/Sponsors";
 import { Mentors } from "./components/Mentors";
@@ -33,6 +34,7 @@ export default function Home() {
         <EventSection />
         <PressSection />
         <Recap />
+        <Fotos />
         <Jury />
         <Sponsors />
         <Founders />
