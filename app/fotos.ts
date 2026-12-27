@@ -81,10 +81,10 @@ export const FOTOS: readonly Foto[] = [
     },
   },
   {
-    key: "cafe",
+    key: "abrazo",
     alt: {
-      es: "tres participantes sonríen con un café",
-      en: "three participants smiling over coffee",
+      es: "Mateo, Bruno y Ramiro abrazados frente a la pantalla de build 101",
+      en: "Mateo, Bruno and Ramiro with their arms around each other in front of the build 101 screen",
     },
   },
   {
