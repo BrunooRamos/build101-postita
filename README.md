@@ -15,9 +15,19 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # build de producción
 npm run lint
+npm test           # la ronda y cobertura de las traducciones
 ```
 
 Para probar el envío de inscripciones en local, copiá `.env.example` a `.env.local` y completá las variables (ver abajo).
+
+## Idiomas
+
+El sitio está en español (`/`) y en inglés (`/en`), con las mismas páginas. `app/(es)` y `app/(en)` tienen solo las rutas; vistas y componentes son compartidos y reciben `lang` (los de cliente usan `useLang()`). La equivalencia entre URLs está en `ROUTES`, en `app/i18n.ts`.
+
+- Los textos van al lado de donde se usan, en un objeto `{ es, en }`: si falta una clave en uno, el build falla.
+- Equipos: `app/equipos/equipos.json` y su traducción `app/equipos/equipos.en.json` (por número de equipo). Prensa: campo `en` de cada nota en `app/press.ts`. `npm test` avisa si falta alguna.
+- La inscripción guarda en la planilla los mismos valores en los dos idiomas.
+- Imagen del preview del link: `scripts/og/card.html` → `public/opengraph-image.jpg` y `public/opengraph-image-en.jpg`.
 
 ## Dónde se edita cada cosa
 
@@ -29,7 +39,7 @@ Para probar el envío de inscripciones en local, copiá `.env.example` a `.env.l
 | Preguntas frecuentes (se usan también en el schema y `/llms.txt`) | `app/faqs.tsx` |
 | Sponsors por categoría y tamaño de cada logo | `app/components/Sponsors.tsx` + logos en `public/sponsors/` |
 | Acompañamiento de mentores | `app/components/Mentors.tsx` + `MENTORS_DESCRIPTION` en `app/event.ts` |
-| Jurado | `app/components/Jury.tsx` + `JURY` en `app/event.ts` |
+| Jurado | `app/components/Jury.tsx` + `jury()` en `app/event.ts` |
 | Fotos del evento | `app/fotos.ts` + `public/fotos/` |
 | Fotos de la sede | `app/components/SedeCarousel.tsx` + `public/fium-*.webp` |
 

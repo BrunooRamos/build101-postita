@@ -3,6 +3,8 @@
 // (components/StructuredData.tsx). Lo que ve un agente al scrapear sale de acá,
 // así que nunca diverge de lo que ve una persona.
 
+import type { Localized } from "./i18n";
+
 export type Sponsor = {
   name: string;
   logo: string;
@@ -25,7 +27,7 @@ export type Sponsor = {
 
 export type Tier = {
   key: string;
-  label: string;
+  label: Localized;
   size: "gold" | "silver" | "partner" | "small";
   /** Columnas en desktop cuando no coinciden con las del tamaño (para que la fila quede completa). */
   cols?: 4 | 6 | 7;
@@ -36,7 +38,7 @@ export type Tier = {
 export const TIERS: Tier[] = [
   {
     key: "gold",
-    label: "gold sponsors",
+    label: { es: "gold sponsors", en: "gold sponsors" },
     size: "gold",
     items: [
       { name: "Toyota", logo: "/sponsors/toyota.svg", w: 158, h: 78, url: "https://www.toyota.com.uy" },
@@ -53,7 +55,7 @@ export const TIERS: Tier[] = [
   },
   {
     key: "silver",
-    label: "silver sponsors",
+    label: { es: "silver sponsors", en: "silver sponsors" },
     size: "silver",
     items: [
       { name: "INIT", logo: "/sponsors/init.svg", w: 150, h: 50, url: "https://init.uy" },
@@ -66,7 +68,7 @@ export const TIERS: Tier[] = [
   },
   {
     key: "partners",
-    label: "partners",
+    label: { es: "partners", en: "partners" },
     size: "partner",
     cols: 4,
     items: [
@@ -82,7 +84,7 @@ export const TIERS: Tier[] = [
   },
   {
     key: "instituciones",
-    label: "instituciones que nos apoyan",
+    label: { es: "instituciones que nos apoyan", en: "supporting institutions" },
     size: "partner",
     cols: 4,
     items: [
@@ -98,7 +100,7 @@ export const TIERS: Tier[] = [
   },
   {
     key: "energia",
-    label: "nos dan energía",
+    label: { es: "nos dan energía", en: "keeping us fueled" },
     size: "small",
     items: [
       { name: "Conaprole", logo: "/sponsors/conaprole.svg", w: 150, h: 76, featured: true, url: "https://www.conaprole.uy" },

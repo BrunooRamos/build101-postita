@@ -2,13 +2,35 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FC, type TouchEvent } from "react";
 import type { WrappedMetrics } from "@/lib/wrapped-types";
+import { LangSwitch } from "../components/LangSwitch";
+import { useLang } from "../components/LangProvider";
 import * as C from "./cards";
+import "./wrapped.css";
 
 // Las tarjetas se pasan a mano: ← → del teclado, las flechas de los costados,
 // los segmentos de la barra de abajo o deslizando en el celular. La tarjeta
 // actual queda en la URL (/wrapped?card=5) para poder compartirla.
 //
 // Teclas: ← → anterior / siguiente · inicio / fin · f pantalla completa.
+
+const COPY = {
+  es: {
+    prev: "tarjeta anterior",
+    next: "tarjeta siguiente",
+    cards: "tarjetas",
+    goTo: "ir a la tarjeta",
+    end: "fin · ← para volver",
+    hint: "← → para pasar",
+  },
+  en: {
+    prev: "previous card",
+    next: "next card",
+    cards: "cards",
+    goTo: "go to card",
+    end: "the end · ← to go back",
+    hint: "← → to browse",
+  },
+};
 
 type M = WrappedMetrics;
 type Slide = { id: string; Card: FC<{ m: M; idx: number }>; ok?: (m: M) => boolean; numbered?: boolean };
@@ -43,6 +65,7 @@ function buildSlides(m: M) {
 }
 
 export function Wrapped({ m }: { m: M }) {
+  const c = COPY[useLang()];
   const [i, setI] = useState(0);
   const [leaving, setLeaving] = useState(false);
 
@@ -128,6 +151,7 @@ export function Wrapped({ m }: { m: M }) {
           <span className="wr-count">
             {String(index + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
           </span>
+          <LangSwitch />
         </span>
       </header>
 
@@ -135,30 +159,30 @@ export function Wrapped({ m }: { m: M }) {
         <section key={`${slide.id}-${index}`} className={`wr-card ${leaving ? "out" : ""}`} aria-live="polite">
           <slide.Card m={m} idx={cardNumber} />
         </section>
-        <button type="button" className="wr-arrow prev" onClick={() => go(-1)} disabled={isFirst} aria-label="tarjeta anterior">
+        <button type="button" className="wr-arrow prev" onClick={() => go(-1)} disabled={isFirst} aria-label={c.prev}>
           ←
         </button>
-        <button type="button" className="wr-arrow next" onClick={() => go(1)} disabled={isLast} aria-label="tarjeta siguiente">
+        <button type="button" className="wr-arrow next" onClick={() => go(1)} disabled={isLast} aria-label={c.next}>
           →
         </button>
       </main>
 
       <footer className="wr-foot">
-        <nav className="wr-progress" aria-label="tarjetas">
+        <nav className="wr-progress" aria-label={c.cards}>
           {slides.map((s, k) => (
             <button
               type="button"
               key={`${s.id}-${k}`}
               className={`${s === DASH ? "dash" : ""} ${k < index ? "done" : ""} ${k === index ? "now" : ""}`}
               onClick={() => goTo(k)}
-              aria-label={`ir a la tarjeta ${k + 1}`}
+              aria-label={`${c.goTo} ${k + 1}`}
               aria-current={k === index ? "step" : undefined}
             />
           ))}
         </nav>
         <div className="wr-foot-row">
           <span>build. ship. repeat.</span>
-          <span>{isLast ? "fin · ← para volver" : "← → para pasar"}</span>
+          <span>{isLast ? c.end : c.hint}</span>
         </div>
       </footer>
     </div>

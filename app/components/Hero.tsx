@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Terminal } from "./Terminal";
 import { Countdown } from "./Countdown";
+import { LangSwitch } from "./LangSwitch";
 import { PixelBlocks, PIXELS_HERO } from "./PixelBlocks";
 import {
   APPLY_DEADLINE_FULL,
@@ -10,21 +11,58 @@ import {
   TEAMS_TOTAL,
   VENUE_SHORT,
 } from "../event";
+import { ROUTES, type Lang } from "../i18n";
 
-export function Hero() {
+const COPY = {
+  es: {
+    open: "abiertas",
+    edition: "primera edición",
+    until: `inscripciones hasta el ${APPLY_DEADLINE_FULL.es.replace(/ /g, "\u00a0")}`,
+    summary: `17 y 18 oct 2026 · ${TEAMS_TOTAL} equipos`,
+    coorg: "coorganizan",
+    title: ["construimos", "lo que viene.", "en un fin", "de semana."],
+    lede: [
+      "La hackathon de IA más grande de Uruguay.",
+      `${TEAMS_TOTAL} equipos construyeron un producto de IA y lo pitchearon en vivo.`,
+    ],
+    teams: "ver los equipos →",
+    follow: "seguinos para lo que viene ↗",
+    fine: ["Inscribirte no garantiza un lugar.", "La participación queda sujeta a selección y confirmación del equipo."],
+    venue: "sede",
+    inPerson: "presencial",
+  },
+  en: {
+    open: "open",
+    edition: "first edition",
+    until: `applications open until ${APPLY_DEADLINE_FULL.en}`,
+    summary: `Oct 17–18, 2026 · ${TEAMS_TOTAL} teams`,
+    coorg: "co-organized by",
+    title: ["we build", "what's next.", "in one", "weekend."],
+    lede: ["Uruguay's largest AI hackathon.", `${TEAMS_TOTAL} teams built an AI product and pitched it live.`],
+    teams: "see the teams →",
+    follow: "follow us for what's next ↗",
+    fine: ["Applying doesn't guarantee a spot.", "Participation is subject to selection and confirmation by our team."],
+    venue: "venue",
+    inPerson: "in person",
+  },
+};
+
+export function Hero({ lang }: { lang: Lang }) {
+  const c = COPY[lang];
   return (
     <header className="hero" id="top">
       <div className="wrap">
-        <p className="hero-badge rise">
-          <span className="badge">{APPLY_OPEN ? "abiertas" : "primera edición"}</span>
-          {APPLY_OPEN
-            ? `inscripciones hasta el ${APPLY_DEADLINE_FULL.replace(/ /g, "\u00a0")}`
-            : `17 y 18 oct 2026 · ${TEAMS_TOTAL} equipos`}
-        </p>
+        <div className="hero-top rise">
+          <p className="hero-badge">
+            <span className="badge">{APPLY_OPEN ? c.open : c.edition}</span>
+            <span>{APPLY_OPEN ? c.until : c.summary}</span>
+          </p>
+          <LangSwitch />
+        </div>
 
         {/* coorganizan arriba de todo, logos centrados: se ve apenas carga, en cualquier pantalla */}
         <div className="coorg rise">
-          <p className="sr-only">coorganizan</p>
+          <p className="sr-only">{c.coorg}</p>
           <ul className="coorg-logos">
             <li>
               <a
@@ -56,30 +94,30 @@ export function Hero() {
         <div className="hero-frame rise d1">
           <div className="hero-copy">
             <h1 className="hero-title">
-              construimos <br />
-              lo que viene.
+              {c.title[0]} <br />
+              {c.title[1]}
               <br />
-              en un fin <br className="br-m" />
-              de semana.
+              {c.title[2]} <br className="br-m" />
+              {c.title[3]}
             </h1>
             <p className="hero-lede">
-              La hackathon de IA más grande de Uruguay.
+              {c.lede[0]}
               <br />
-              {TEAMS_TOTAL} equipos construyeron un producto de IA y lo pitchearon en vivo.
+              {c.lede[1]}
             </p>
             <div className="hero-cta">
-              <Link href="/equipos" className="btn btn-primary">
-                ver los equipos →
+              <Link href={ROUTES.teams[lang]} className="btn btn-primary">
+                {c.teams}
               </Link>
               <a href="#redes" className="link-quiet">
-                seguinos para lo que viene ↗
+                {c.follow}
               </a>
             </div>
             {APPLY_OPEN ? (
               <p className="fine">
-                Inscribirte no garantiza un lugar.
+                {c.fine[0]}
                 <br />
-                La participación queda sujeta a selección y confirmación del equipo.
+                {c.fine[1]}
               </p>
             ) : null}
           </div>
@@ -94,17 +132,17 @@ export function Hero() {
 
         <dl className="hero-meta rise d2">
           <div>
-            <dt>primera edición</dt>
+            <dt>{c.edition}</dt>
             <dd>
-              <time dateTime={EVENT_START_DATE}>{EVENT_DATES}</time>
+              <time dateTime={EVENT_START_DATE}>{EVENT_DATES[lang]}</time>
             </dd>
           </div>
           <div>
-            <dt>sede</dt>
+            <dt>{c.venue}</dt>
             <dd>
               Universidad de Montevideo
               <br />
-              {VENUE_SHORT} · presencial
+              {VENUE_SHORT} · {c.inPerson}
             </dd>
           </div>
           <div>

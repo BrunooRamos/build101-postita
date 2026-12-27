@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "./LangProvider";
+
+const HACKER = { es: "modo hacker activado", en: "hacker mode on" };
 
 const KONAMI = [
   "arrowup", "arrowup", "arrowdown", "arrowdown",
@@ -12,6 +15,7 @@ const MATRIX_CHARS =
 
 /** Easter egg: Konami code (or typing "deploy") triggers a matrix rain. */
 export function KonamiMatrix() {
+  const lang = useLang();
   const [on, setOn] = useState(false);
   const cv = useRef<HTMLCanvasElement>(null);
 
@@ -106,7 +110,7 @@ export function KonamiMatrix() {
     <div className="matrix-overlay" aria-hidden>
       <canvas ref={cv} className="matrix-cv" />
       <div className="matrix-toast">
-        modo hacker activado — <span className="spark">git push --chaos</span>
+        {HACKER[lang]} — <span className="spark">git push --chaos</span>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "build 101: la hackathon de IA más grande de uruguay",
     short_name: SITE_NAME,
-    description: SEO_DESCRIPTION,
+    description: SEO_DESCRIPTION.es,
     start_url: "/",
     display: "browser",
     lang: "es-UY",

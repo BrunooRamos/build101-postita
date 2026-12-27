@@ -1,33 +1,51 @@
 // ============================================================
 // <build 101> — datos del evento (fuente única de verdad)
 // Editá acá y se actualiza en toda la landing, el schema y /llms.txt.
+// Lo que se lee va en los dos idiomas: { es, en }.
 // ============================================================
+
+import type { Lang, Localized } from "./i18n";
 
 /** Identidad pública del sitio. */
 export const SITE_NAME = "build 101";
 export const SITE_URL = "https://build101.dev";
 export const CANONICAL_URL = `${SITE_URL}/`;
-/** Imagen del preview del link: archivo estático app/opengraph-image.jpg (con su
- *  opengraph-image.alt.txt), mismo lenguaje que el flyer de redes. */
-export const OG_IMAGE_URL = `${SITE_URL}/opengraph-image.jpg`;
+/** Imagen del preview del link, una por idioma (public/). Salen de
+ *  scripts/og/card.html. */
+export const OG_IMAGE_URL: Localized = {
+  es: `${SITE_URL}/opengraph-image.jpg`,
+  en: `${SITE_URL}/opengraph-image-en.jpg`,
+};
+export const OG_IMAGE_ALT: Localized = {
+  es: "build 101: la hackathon de IA más grande de Uruguay. Construimos lo que viene, en un fin de semana. 17 y 18 de octubre de 2026, 33 equipos, Montevideo. build101.dev",
+  en: "build 101: Uruguay's largest AI hackathon. We build what's next, in one weekend. October 17–18, 2026, 33 teams, Montevideo. build101.dev",
+};
 // el logo de marca es el avatar "b_" que renderiza la ruta /icon en build.
 export const LOGO_URL = `${SITE_URL}/icon`;
 
 /** Metadata principal para buscadores (~155 caracteres, sin cortes en SERP).
  *  El título trae los dos términos que se buscan — "hackathon uruguay" y
  *  "hackathon montevideo" — más el año. */
-export const SEO_TITLE =
-  "build 101: la hackathon de IA más grande de uruguay | montevideo 2026";
-export const SEO_DESCRIPTION =
-  "build 101 es la hackathon de IA más grande de uruguay. la primera edición fue el 17 y 18 de octubre de 2026 en montevideo: 33 equipos construyeron un producto de IA y lo pitchearon en vivo.";
+export const SEO_TITLE: Localized = {
+  es: "build 101: la hackathon de IA más grande de uruguay | montevideo 2026",
+  en: "build 101: Uruguay's largest AI hackathon | Montevideo 2026",
+};
+export const SEO_DESCRIPTION: Localized = {
+  es: "build 101 es la hackathon de IA más grande de uruguay. la primera edición fue el 17 y 18 de octubre de 2026 en montevideo: 33 equipos construyeron un producto de IA y lo pitchearon en vivo.",
+  en: "build 101 is Uruguay's largest AI hackathon. The first edition took place on October 17–18, 2026 in Montevideo: 33 teams built an AI product and pitched it live.",
+};
 
 /** Descripción larga para datos estructurados (Event) y answer engines. */
-export const EVENT_DESCRIPTION =
-  "build 101 es una hackathon gratuita y presencial en uruguay. en su primera edición, el 17 y 18 de octubre de 2026 en la universidad de montevideo · fium, latu, montevideo, 33 equipos de 3 personas construyeron un producto de inteligencia artificial y lo pitchearon en vivo frente a un jurado.";
+export const EVENT_DESCRIPTION: Localized = {
+  es: "build 101 es una hackathon gratuita y presencial en uruguay. en su primera edición, el 17 y 18 de octubre de 2026 en la universidad de montevideo · fium, latu, montevideo, 33 equipos de 3 personas construyeron un producto de inteligencia artificial y lo pitchearon en vivo frente a un jurado.",
+  en: "build 101 is a free, in-person hackathon in Uruguay. At its first edition, on October 17–18, 2026 at Universidad de Montevideo · FIUM, LATU, Montevideo, 33 teams of 3 built an artificial intelligence product and pitched it live to a panel of judges.",
+};
 
 /** Acompañamiento a los equipos, compartido por la landing y /llms.txt. */
-export const MENTORS_DESCRIPTION =
-  "Durante el fin de semana, los equipos contaron con mentores para intercambiar ideas, resolver dudas y avanzar con sus proyectos.";
+export const MENTORS_DESCRIPTION: Localized = {
+  es: "Durante el fin de semana, los equipos contaron con mentores para intercambiar ideas, resolver dudas y avanzar con sus proyectos.",
+  en: "Throughout the weekend, teams had mentors on hand to bounce ideas off, get unstuck and move their projects forward.",
+};
 
 /** Última actualización de contenido del sitio (bumpeala con cada anuncio real:
  *  consigna, mentores, jurado, sponsors, cronograma, prensa). Alimenta sitemap y schema. */
@@ -49,12 +67,11 @@ export const AFTERMOVIE = {
 export const APPLY_OPEN: boolean = false;
 
 // Copy del cierre — un solo lugar para editar el anuncio.
-export const APPLY_CLOSED_LABEL = "inscripciones cerradas";
-export const APPLY_CLOSED_MESSAGE = "Las inscripciones están cerradas. Gracias por el interés en build 101.";
-
-/** Ruta del formulario propio (elegir camino: con equipo o buscando uno). */
-export const APPLY_PATH = "/inscripcion";
-export const APPLY_URL = `${SITE_URL}${APPLY_PATH}`;
+export const APPLY_CLOSED_LABEL: Localized = { es: "inscripciones cerradas", en: "applications closed" };
+export const APPLY_CLOSED_MESSAGE: Localized = {
+  es: "Las inscripciones están cerradas. Gracias por el interés en build 101.",
+  en: "Applications are closed. Thanks for your interest in build 101.",
+};
 
 /** Redes oficiales: se muestran en el footer y alimentan schema.org sameAs
  *  (consolidan la entidad build 101). */
@@ -79,8 +96,11 @@ export const VENUE_MAPS =
   "https://www.google.com/maps/search/?api=1&query=Facultad+de+Ingeniería+Universidad+de+Montevideo+FIUM";
 
 /** Fechas (17 y 18 de octubre de 2026, sábado y domingo). */
-export const EVENT_DATES = "17 y 18 oct 2026";
-export const EVENT_DATES_LONG = "sábado 17 y domingo 18 de octubre de 2026";
+export const EVENT_DATES: Localized = { es: "17 y 18 oct 2026", en: "Oct 17–18, 2026" };
+export const EVENT_DATES_LONG: Localized = {
+  es: "sábado 17 y domingo 18 de octubre de 2026",
+  en: "Saturday, October 17 and Sunday, October 18, 2026",
+};
 export const EVENT_START_DATE = "2026-10-17";
 
 /** Apertura del sábado y cierre del domingo (16:00, con margen). */
@@ -93,26 +113,27 @@ export const EVENT_END_ISO = "2026-10-18T16:00:00-03:00";
 export const CODE_FREEZE_ISO = "2026-10-18T11:00:00-03:00";
 
 /** Horario de la sede (no se pernocta: la sede cierra de noche). */
-export const SCHEDULE = [
-  {
-    day: "sábado 17",
-    hours: "09:00 a 21:00",
-    note: "Nos encontramos, arrancamos y construimos.",
-  },
-  {
-    day: "domingo 18",
-    hours: "09:00 a 16:00",
-    note: "Retomamos, pitcheamos los productos y cerramos.",
-  },
-];
+export const SCHEDULE: Localized<{ day: string; hours: string; note: string }[]> = {
+  es: [
+    { day: "sábado 17", hours: "09:00 a 21:00", note: "Nos encontramos, arrancamos y construimos." },
+    { day: "domingo 18", hours: "09:00 a 16:00", note: "Retomamos, pitcheamos los productos y cerramos." },
+  ],
+  en: [
+    { day: "Saturday 17", hours: "9 AM to 9 PM", note: "We meet, kick off and build." },
+    { day: "Sunday 18", hours: "9 AM to 4 PM", note: "We pick it back up, pitch the products and wrap." },
+  ],
+};
 
 /** Inscripciones: cierre. */
 export const APPLY_DEADLINE_ISO = "2026-10-09T23:59:00-03:00";
-export const APPLY_DEADLINE = "9 de octubre";
+export const APPLY_DEADLINE: Localized = { es: "9 de octubre", en: "October 9" };
 /** Hora de cierre (hora de Uruguay). Mostrarla siempre junto a la fecha. */
-export const APPLY_DEADLINE_TIME = "23:59 hs";
+export const APPLY_DEADLINE_TIME: Localized = { es: "23:59 hs", en: "11:59 PM (Uruguay time)" };
 /** Fecha y hora de cierre, para cualquier texto que hable del límite. */
-export const APPLY_DEADLINE_FULL = `${APPLY_DEADLINE}, ${APPLY_DEADLINE_TIME}`;
+export const APPLY_DEADLINE_FULL: Localized = {
+  es: `${APPLY_DEADLINE.es}, ${APPLY_DEADLINE_TIME.es}`,
+  en: `${APPLY_DEADLINE.en}, ${APPLY_DEADLINE_TIME.en}`,
+};
 
 /** ¿Se puede enviar una inscripción ahora? `APPLY_OPEN` y además antes del
  *  cierre (se acepta hasta el final del minuto 23:59). La API lo chequea en
@@ -181,10 +202,12 @@ type Juror = {
   name: string;
   role: string;
   note?: string;
+  /** Lo que cambia en inglés. Co-founder, CTO o Angel Investor ya lo están. */
+  en?: { role?: string; note?: string };
   linkedin?: string;
 };
 
-export const JURY: readonly (Juror & { photo: string })[] = (
+const JURY: readonly (Juror & { photo: string })[] = (
   [
     {
       key: "ruben",
@@ -198,6 +221,7 @@ export const JURY: readonly (Juror & { photo: string })[] = (
       name: "Maximiliano Casal",
       role: "Co-founder & CEO Nowports",
       note: "Presidente Endeavor Uruguay · Angel Investor",
+      en: { note: "President, Endeavor Uruguay · Angel Investor" },
       linkedin: "https://www.linkedin.com/in/maxicasal/",
     },
     {
@@ -205,12 +229,14 @@ export const JURY: readonly (Juror & { photo: string })[] = (
       name: "Matías Di Martino",
       role: "CSO Instituto Vidart",
       note: "Centro Nacional de IA",
+      en: { note: "National AI Center" },
       linkedin: "https://www.linkedin.com/in/j-matias-di-martino-7a6582170/",
     },
     {
       key: "rafael",
       name: "Rafael Sotelo",
       role: "Decano FIUM",
+      en: { role: "Dean, FIUM" },
       note: "Universidad de Montevideo",
       linkedin: "https://www.linkedin.com/in/rafael-sotelo/",
     },
@@ -270,6 +296,9 @@ export const JURY: readonly (Juror & { photo: string })[] = (
     },
   ] satisfies Juror[]
 ).map((j) => ({ ...j, photo: `/jury/${j.key}.webp` }));
+
+/** El jurado con cargo y nota en el idioma de la página. */
+export const jury = (lang: Lang) => JURY.map((j) => (lang === "en" ? { ...j, ...j.en } : j));
 
 /** Contactos por intención. */
 export const PARTICIPANTS_EMAIL = TEAM[0].email;

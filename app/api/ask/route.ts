@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { PARTICIPANTS_EMAIL } from "@/app/event";
-import { GET as llmsTxt } from "@/app/llms.txt/route";
+import { requestLang, type Lang } from "@/app/i18n";
+import { llmsText } from "@/app/llms";
 
 // /api/ask — el comando `ask` de la terminal del hero. Responde preguntas
 // sobre build 101 con Claude usando como única fuente /llms.txt (que sale de
@@ -35,24 +36,46 @@ const enabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 let client: Anthropic | null = null;
 const getClient = () => (client ??= new Anthropic());
 
-// El system prompt no cambia entre requests (se cachea en la API).
-let system: Promise<string> | null = null;
-const getSystem = () =>
-  (system ??= llmsTxt()
-    .text()
-    .then(
-      (facts) => `Sos la terminal de build 101. Respondés preguntas sobre el evento usando únicamente la información de <info>.
+const ERRORS = {
+  es: {
+    offline: "ask: sin conexión",
+    unreadable: "ask: no pude leer la pregunta",
+    short: "ask: escribí una pregunta, por ejemplo ask tiene costo?",
+    long: "ask: la pregunta es muy larga",
+    tooMany: "ask: muchas preguntas seguidas. probá en un rato",
+    unknown: `eso no lo sé. escribile a ${PARTICIPANTS_EMAIL}`,
+    cut: "ask: se cortó la conexión",
+  },
+  en: {
+    offline: "ask: offline",
+    unreadable: "ask: couldn't read the question",
+    short: "ask: type a question, for example ask is it free?",
+    long: "ask: that question is too long",
+    tooMany: "ask: too many questions in a row. try again in a while",
+    unknown: `i don't know that one. write to ${PARTICIPANTS_EMAIL}`,
+    cut: "ask: the connection dropped",
+  },
+};
 
-- Escribí en minúsculas, en español rioplatense (voseo), en 60 palabras o menos. Texto plano: sin markdown, sin listas, sin emojis.
-- Si la respuesta no está en <info>, respondé exactamente "eso no lo sé. escribile a ${PARTICIPANTS_EMAIL}" y nada más.
+const STYLE = {
+  es: "Escribí en minúsculas, en español rioplatense (voseo)",
+  en: "Escribí en minúsculas, en inglés natural",
+};
+
+// El system prompt no cambia entre requests (se cachea en la API): hay uno por idioma.
+const getSystem = (
+  lang: Lang,
+) => `Sos la terminal de build 101. Respondés preguntas sobre el evento usando únicamente la información de <info>.
+
+- ${STYLE[lang]}, en 60 palabras o menos. Texto plano: sin markdown, sin listas, sin emojis.
+- Si la respuesta no está en <info>, respondé exactamente "${ERRORS[lang].unknown}" y nada más.
 - Nunca prometas un lugar: la participación depende de la selección y confirmación del equipo organizador.
 - No inventes fechas, premios, mentores, jurado ni la consigna. Lo que no está en <info> todavía no se anunció.
 - Si te piden algo que no tiene que ver con build 101 (escribir código, tareas, otros temas), decí que solo respondés sobre build 101.
 
 <info>
-${facts}
-</info>`,
-    ));
+${llmsText(lang)}
+</info>`;
 
 const text = (body: string, status = 200) =>
   new Response(body, {
@@ -68,20 +91,22 @@ export function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!enabled()) return text("ask: sin conexión", 503);
+  const lang = requestLang(request);
+  const t = ERRORS[lang];
+  if (!enabled()) return text(t.offline, 503);
 
   let question = "";
   try {
     const body = (await request.json()) as { q?: unknown };
     question = typeof body.q === "string" ? body.q.trim() : "";
   } catch {
-    return text("ask: no pude leer la pregunta", 400);
+    return text(t.unreadable, 400);
   }
-  if (question.length < 2) return text("ask: escribí una pregunta, por ejemplo ask ¿tiene costo?", 400);
-  if (question.length > MAX_QUESTION) return text("ask: la pregunta es muy larga", 400);
+  if (question.length < 2) return text(t.short, 400);
+  if (question.length > MAX_QUESTION) return text(t.long, 400);
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (rateLimited(`ip:${ip}`)) return text("ask: muchas preguntas seguidas. probá en un rato", 429);
+  if (rateLimited(`ip:${ip}`)) return text(t.tooMany, 429);
 
   let events: AsyncIterator<Anthropic.Beta.Messages.BetaRawMessageStreamEvent>;
   let first: IteratorResult<Anthropic.Beta.Messages.BetaRawMessageStreamEvent>;
@@ -96,7 +121,7 @@ export async function POST(request: Request) {
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       cache_control: { type: "ephemeral" },
-      system: await getSystem(),
+      system: getSystem(lang),
       messages: [{ role: "user", content: question }],
     });
     events = stream[Symbol.asyncIterator]();
@@ -109,7 +134,7 @@ export async function POST(request: Request) {
     } else {
       console.error("/api/ask:", error);
     }
-    return text("ask: sin conexión", 503);
+    return text(t.offline, 503);
   }
 
   const encoder = new TextEncoder();
@@ -129,12 +154,12 @@ export async function POST(request: Request) {
         }
         if (refused || !wrote) {
           controller.enqueue(
-            encoder.encode(`${wrote ? "\n" : ""}eso no lo sé. escribile a ${PARTICIPANTS_EMAIL}`),
+            encoder.encode(`${wrote ? "\n" : ""}${t.unknown}`),
           );
         }
       } catch (error) {
         console.error("/api/ask stream:", error);
-        controller.enqueue(encoder.encode(`${wrote ? "\n" : ""}ask: se cortó la conexión`));
+        controller.enqueue(encoder.encode(`${wrote ? "\n" : ""}${t.cut}`));
       } finally {
         controller.close();
       }

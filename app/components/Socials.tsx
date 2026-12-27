@@ -1,5 +1,11 @@
 import { Reveal } from "./Reveal";
 import { SOCIALS } from "../event";
+import type { Lang } from "../i18n";
+
+const COPY = {
+  es: { list: "redes", on: "build 101 en", eyebrow: "próxima edición", title: ["seguinos para", "enterarte primero."] },
+  en: { list: "social media", on: "build 101 on", eyebrow: "next edition", title: ["follow us to", "hear about it first."] },
+};
 
 type SocialKey = (typeof SOCIALS)[number]["key"];
 
@@ -28,12 +34,13 @@ export function SocialIcon({ k, size = 20 }: { k: SocialKey; size?: number }) {
 }
 
 /** Íconos de la barra de arriba. */
-export function NavSocials() {
+export function NavSocials({ lang }: { lang: Lang }) {
+  const c = COPY[lang];
   return (
-    <ul className="nav-socials" aria-label="redes">
+    <ul className="nav-socials" aria-label={c.list}>
       {SOCIALS.map((s) => (
         <li key={s.key}>
-          <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`build 101 en ${s.label}`}>
+          <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.on} ${s.label}`}>
             <SocialIcon k={s.key} />
           </a>
         </li>
@@ -43,12 +50,13 @@ export function NavSocials() {
 }
 
 /** Links del footer: ícono + nombre de la red. */
-export function FooterSocials() {
+export function FooterSocials({ lang }: { lang: Lang }) {
+  const c = COPY[lang];
   return (
-    <ul className="footer-socials" aria-label="redes">
+    <ul className="footer-socials" aria-label={c.list}>
       {SOCIALS.map((s) => (
         <li key={s.key}>
-          <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`build 101 en ${s.label}`}>
+          <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${c.on} ${s.label}`}>
             <SocialIcon k={s.key} size={18} />
             {s.label} ↗
           </a>
@@ -59,16 +67,17 @@ export function FooterSocials() {
 }
 
 /** Cierre de la página: CTA a seguir las redes. */
-export function FollowSection() {
+export function FollowSection({ lang }: { lang: Lang }) {
+  const c = COPY[lang];
   return (
     <section id="redes" className="section">
       <div className="wrap follow">
         <Reveal className="follow-copy">
-          <p className="eyebrow">// próxima edición</p>
+          <p className="eyebrow">// {c.eyebrow}</p>
           <h2 className="h2">
-            seguinos para
+            {c.title[0]}
             <br />
-            enterarte primero.
+            {c.title[1]}
           </h2>
         </Reveal>
         <Reveal className="follow-links">

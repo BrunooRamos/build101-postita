@@ -4,6 +4,8 @@
 // todo: lo del cliente es solo para mostrar errores al lado del campo.
 // ============================================================
 
+import type { Lang } from "@/app/i18n";
+
 export type Mode = "solo" | "team";
 
 /** Lo mismo para cada integrante: nada que uno no pueda contestar por otro. */
@@ -17,13 +19,14 @@ export type Member = {
   link: string;
 };
 
-/** "¿Qué hacés?" — solo para quien busca equipo: sirve para armar equipos que se complementen. */
+/** "Qué hacés?" — solo para quien busca equipo: sirve para armar equipos que se complementen.
+ *  `value` es lo que se guarda en la planilla, igual en los dos idiomas. */
 export const ROLES = [
-  { value: "desarrollo", label: "desarrollo" },
-  { value: "diseño", label: "diseño" },
-  { value: "producto", label: "producto" },
-  { value: "negocio", label: "negocio" },
-  { value: "otro", label: "otro" },
+  { value: "desarrollo", label: { es: "desarrollo", en: "development" } },
+  { value: "diseño", label: { es: "diseño", en: "design" } },
+  { value: "producto", label: { es: "producto", en: "product" } },
+  { value: "negocio", label: { es: "negocio", en: "business" } },
+  { value: "otro", label: { es: "otro", en: "other" } },
 ] as const;
 export type Role = (typeof ROLES)[number]["value"];
 
@@ -167,7 +170,41 @@ export function normalize(input: unknown): Application | null {
   };
 }
 
-export function validate(app: Application): FieldErrors {
+const ERRORS = {
+  es: {
+    name: "Completá nombre y apellido.",
+    fullName: "Poné nombre y apellido.",
+    phone: "Completá el celular.",
+    phoneFormat: "Revisá el celular: por ejemplo, 099 123 456.",
+    email: "Completá el mail.",
+    emailFormat: "Revisá el mail: por ejemplo, vos@ejemplo.com.",
+    emailRepeated: "Cada integrante necesita un mail distinto.",
+    link: "Revisá el link: por ejemplo, linkedin.com/in/tu-perfil.",
+    role: "Elegí qué hacés.",
+    motivationTeam: "Cuéntennos por qué quieren estar.",
+    motivationSolo: "Contanos por qué querés estar.",
+    motivationShort: "Un poco más: un par de oraciones alcanza.",
+    consent: "Necesitamos esta confirmación para seguir.",
+  },
+  en: {
+    name: "Enter a first and last name.",
+    fullName: "Include both first and last name.",
+    phone: "Enter a phone number.",
+    phoneFormat: "Check the phone number: for example, +598 99 123 456.",
+    email: "Enter an email address.",
+    emailFormat: "Check the email address: for example, you@example.com.",
+    emailRepeated: "Each team member needs a different email address.",
+    link: "Check the link: for example, linkedin.com/in/your-profile.",
+    role: "Choose what you do.",
+    motivationTeam: "Tell us why your team wants to be there.",
+    motivationSolo: "Tell us why you want to be there.",
+    motivationShort: "A little more: a couple of sentences is enough.",
+    consent: "We need this confirmation to continue.",
+  },
+};
+
+export function validate(app: Application, lang: Lang = "es"): FieldErrors {
+  const t = ERRORS[lang];
   const errors: FieldErrors = {};
   const seen = new Map<string, number>();
 
@@ -175,32 +212,32 @@ export function validate(app: Application): FieldErrors {
     const k = (f: keyof Member) => `members.${i}.${f}`;
 
     const name = m.fullName.trim();
-    if (!name) errors[k("fullName")] = "Completá nombre y apellido.";
-    else if (name.split(/\s+/).length < 2) errors[k("fullName")] = "Poné nombre y apellido.";
+    if (!name) errors[k("fullName")] = t.name;
+    else if (name.split(/\s+/).length < 2) errors[k("fullName")] = t.fullName;
 
     const digits = m.phone.replace(/\D/g, "");
-    if (!m.phone.trim()) errors[k("phone")] = "Completá el celular.";
+    if (!m.phone.trim()) errors[k("phone")] = t.phone;
     else if (!PHONE_RE.test(m.phone) || digits.length < 8 || digits.length > 15)
-      errors[k("phone")] = "Revisá el celular: por ejemplo, 099 123 456.";
+      errors[k("phone")] = t.phoneFormat;
 
     const email = m.email.trim().toLowerCase();
-    if (!email) errors[k("email")] = "Completá el mail.";
-    else if (!EMAIL_RE.test(email)) errors[k("email")] = "Revisá el mail: por ejemplo, vos@ejemplo.com.";
-    else if (seen.has(email)) errors[k("email")] = "Cada integrante necesita un mail distinto.";
+    if (!email) errors[k("email")] = t.email;
+    else if (!EMAIL_RE.test(email)) errors[k("email")] = t.emailFormat;
+    else if (seen.has(email)) errors[k("email")] = t.emailRepeated;
     else seen.set(email, i);
 
     const link = normalizeLink(m.link);
-    if (link && !isValidLink(link)) errors[k("link")] = "Revisá el link: por ejemplo, linkedin.com/in/tu-perfil.";
+    if (link && !isValidLink(link)) errors[k("link")] = t.link;
   });
 
-  if (app.mode === "solo" && !app.role) errors.role = "Elegí qué hacés.";
+  if (app.mode === "solo" && !app.role) errors.role = t.role;
 
   const motivation = app.motivation.trim();
   if (!motivation)
-    errors.motivation = app.mode === "team" ? "Cuéntennos por qué quieren estar." : "Contanos por qué querés estar.";
-  else if (motivation.length < MOTIVATION_MIN) errors.motivation = "Un poco más: un par de oraciones alcanza.";
+    errors.motivation = app.mode === "team" ? t.motivationTeam : t.motivationSolo;
+  else if (motivation.length < MOTIVATION_MIN) errors.motivation = t.motivationShort;
 
-  if (!app.consent) errors.consent = "Necesitamos esta confirmación para seguir.";
+  if (!app.consent) errors.consent = t.consent;
 
   return errors;
 }

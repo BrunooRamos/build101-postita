@@ -1,6 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useLang } from "../components/LangProvider";
+
+const COPY = {
+  es: { title: "video de", watch: "ver el video de", play: "ver video" },
+  en: { title: "video by", watch: "watch the video by", play: "watch video" },
+};
 
 // La ventanita de navegador del equipo: la captura del demo (o la portada del
 // pitch, o la tarjeta del repo) y, si subieron video, un play que lo reproduce
@@ -18,6 +24,7 @@ export function ShotBox({
   video: string | null;
   name: string;
 }) {
+  const c = COPY[useLang()];
   const [playing, setPlaying] = useState(false);
   const bar = (
     <span className="eq-shot-bar">
@@ -34,13 +41,13 @@ export function ShotBox({
         {bar}
         <div className="eq-shot-media">
           {playing ? (
-            <iframe src={video} title={`video de ${name}`} allow="autoplay; fullscreen" allowFullScreen />
+            <iframe src={video} title={`${c.title} ${name}`} allow="autoplay; fullscreen" allowFullScreen />
           ) : (
-            <button type="button" className="eq-play" onClick={() => setPlaying(true)} aria-label={`ver el video de ${name}`}>
+            <button type="button" className="eq-play" onClick={() => setPlaying(true)} aria-label={`${c.watch} ${name}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={image} alt="" width={1200} height={750} loading="lazy" />
               <span className="eq-play-btn" aria-hidden>
-                ▶ ver video
+                ▶ {c.play}
               </span>
             </button>
           )}

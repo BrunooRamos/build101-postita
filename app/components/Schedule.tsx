@@ -1,23 +1,30 @@
 import { Reveal } from "./Reveal";
 import { SedeCarousel } from "./SedeCarousel";
 import { SCHEDULE, VENUE, VENUE_ADDRESS, VENUE_MAPS, EVENT_START_DATE } from "../event";
+import type { Lang } from "../i18n";
 
-export function Schedule() {
+const COPY = {
+  es: { eyebrow: "fechas & lugar", title: "guardate el finde.", date: "17 y 18 de octubre de 2026", directions: "ver cómo llegar" },
+  en: { eyebrow: "dates & venue", title: "save the weekend.", date: "October 17–18, 2026", directions: "get directions" },
+};
+
+export function Schedule({ lang }: { lang: Lang }) {
+  const c = COPY[lang];
   return (
     <section id="cronograma" className="section">
       <div className="wrap">
         <Reveal>
-          <p className="eyebrow">// fechas &amp; lugar</p>
+          <p className="eyebrow">// {c.eyebrow}</p>
           <div className="schedule-head">
-            <h2 className="h2">guardate el finde.</h2>
+            <h2 className="h2">{c.title}</h2>
             <time className="schedule-date" dateTime={EVENT_START_DATE}>
-              17 y 18 de octubre de 2026
+              {c.date}
             </time>
           </div>
         </Reveal>
 
         <div className="days cells">
-          {SCHEDULE.map((d) => (
+          {SCHEDULE[lang].map((d) => (
             <Reveal key={d.day} className="day">
               <p className="day-name">{d.day}</p>
               <p className="day-hours">{d.hours}</p>
@@ -27,7 +34,7 @@ export function Schedule() {
         </div>
 
         <Reveal>
-          <SedeCarousel />
+          <SedeCarousel lang={lang} />
         </Reveal>
 
         <Reveal className="venue">
@@ -36,7 +43,7 @@ export function Schedule() {
             <p className="venue-address">{VENUE_ADDRESS}</p>
           </div>
           <a href={VENUE_MAPS} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            ver cómo llegar{" "}
+            {c.directions}{" "}
             <span className="arr" aria-hidden>
               ↗
             </span>
