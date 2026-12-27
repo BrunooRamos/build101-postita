@@ -51,3 +51,24 @@ export function translatePath(pathname: string, to: Lang): string {
 /** Idioma de un pedido a la API (?lang=en). Sin el parámetro, español. */
 export const requestLang = (request: Request): Lang =>
   new URL(request.url).searchParams.get("lang") === "en" ? "en" : "es";
+
+/** Lo que se eligió en el selector; lo lee proxy.ts. */
+export const LANG_COOKIE = "lang";
+
+export const isLang = (value: unknown): value is Lang => LANGS.some((l) => l === value);
+
+/** Idioma según Accept-Language: el que prefiera entre español e inglés. Si no
+ *  pide ninguno de los dos (portugués, alemán…), inglés; sin dato, español. */
+export function preferredLang(header: string | null): Lang {
+  const langs = (header ?? "")
+    .split(",")
+    .map((part) => {
+      const [tag, ...params] = part.toLowerCase().split(";").map((s) => s.trim());
+      const q = params.find((p) => p.startsWith("q="));
+      return { lang: tag.split("-")[0], q: q ? Number(q.slice(2)) : 1 };
+    })
+    .filter(({ lang, q }) => lang && lang !== "*" && q > 0)
+    .sort((a, b) => b.q - a.q)
+    .map(({ lang }) => lang);
+  return langs.length ? (langs.find(isLang) ?? "en") : "es";
+}

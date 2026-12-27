@@ -9,7 +9,7 @@ registerHooks({
     next(/^\.\.?\/[^.]+$/.test(specifier) ? `${specifier}.ts` : specifier, context),
 });
 const { PRESS } = await import("../app/press.ts");
-const { ROUTES, translatePath } = await import("../app/i18n.ts");
+const { preferredLang, ROUTES, translatePath } = await import("../app/i18n.ts");
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const teams = read("../app/equipos/equipos.json");
@@ -45,4 +45,14 @@ test("the language switch goes to the same page and back", () => {
   }
   assert.equal(translatePath("/equipos/07", "en"), "/en/teams/07");
   assert.equal(translatePath("/en/teams/07", "es"), "/equipos/07");
+});
+
+test("the browser language picks the home", () => {
+  for (const [header, lang] of [
+    [null, "es"], ["", "es"], ["*", "es"],
+    ["es-UY,es;q=0.9,en;q=0.8", "es"], ["es-419", "es"],
+    ["en-US,en;q=0.9,es;q=0.8", "en"], ["en;q=0.5, es;q=0.9", "es"],
+    ["pt-BR,pt;q=0.9,en;q=0.8", "en"], ["ca,es;q=0.9,en;q=0.8", "es"],
+    ["de", "en"], ["en;q=0,es", "es"],
+  ]) assert.equal(preferredLang(header), lang, String(header));
 });
