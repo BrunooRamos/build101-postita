@@ -24,6 +24,7 @@ Para probar el envío de inscripciones en local, copiá `.env.example` a `.env.l
 
 El sitio está en español (`/`) y en inglés (`/en`), con las mismas páginas. `app/(es)` y `app/(en)` tienen solo las rutas; vistas y componentes son compartidos y reciben `lang` (los de cliente usan `useLang()`). La equivalencia entre URLs está en `ROUTES`, en `app/i18n.ts`.
 
+- Quien llega de afuera a `/` va al idioma de su navegador, o al que haya elegido en el selector (cookie `lang`): `proxy.ts`. Las demás URLs abren siempre en su idioma, y los bots ven `/` en español.
 - Los textos van al lado de donde se usan, en un objeto `{ es, en }`: si falta una clave en uno, el build falla.
 - Equipos: `app/equipos/equipos.json` y su traducción `app/equipos/equipos.en.json` (por número de equipo). Prensa: campo `en` de cada nota en `app/press.ts`. `npm test` avisa si falta alguna.
 - La inscripción guarda en la planilla los mismos valores en los dos idiomas.
